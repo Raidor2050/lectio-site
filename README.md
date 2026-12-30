@@ -1,6 +1,8 @@
-# Lectio website
+# Lit website
 
-The landing page for [Lectio](https://raidor2050.github.io/lectio-site/), a fluid, animated ebook reader for Android and Windows.
+Lit was called Lectio until Dec 30, 2026; the repositories keep their old names.
+
+The landing page for [Lit](https://raidor2050.github.io/lectio-site/), a fluid, animated ebook reader for Android and Windows.
 
 Plain HTML, CSS and JavaScript with no build step and no dependencies. GitHub Pages serves it straight from `main`.
 

@@ -1,4 +1,4 @@
-/* Lectio site — the page is a book. Dark reading room, one lamp, paper that moves. */
+/* Lit site — the page is a book. Dark reading room, one lamp, paper that moves. */
 :root{
   --bg:#0e0d12; --s1:#16151c; --s2:#1f1d27; --s3:#2a2733;
   --stroke:rgba(255,255,255,.08); --stroke-2:rgba(255,255,255,.14);
@@ -128,11 +128,11 @@ body.past-cover .folio{opacity:1;transform:translate(-50%,0)}
 .tome:not(.moving):not(.open) .lid:hover{transform:rotateY(-9deg)}
 .lid-front,.lid-back{position:absolute;inset:0;border-radius:3px 10px 10px 3px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .lid-front{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;
-  background:repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),linear-gradient(140deg,#2c40a3,#1b2669 55%,#111845);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),linear-gradient(140deg,#3a2c45,#211a2b 55%,#140f1b);
   box-shadow:inset 7px 0 10px -2px rgba(0,0,0,.45),inset 12px 0 0 -9px rgba(255,255,255,.08),0 34px 60px -12px rgba(0,0,0,.75)}
 .lid-rule{position:absolute;inset:7% 8%;border:1.5px solid rgba(233,194,122,.55);border-radius:4px}
 .lid-rule::after{content:"";position:absolute;inset:6px;border:1px solid rgba(233,194,122,.3);border-radius:2px}
-.foil{font:700 calc(var(--pw)*.19)/1 var(--display);letter-spacing:-.03em;font-variation-settings:'opsz' 144;
+.foil{font:700 calc(var(--pw)*.27)/1 var(--display);letter-spacing:-.03em;font-variation-settings:'opsz' 144;
   background:linear-gradient(100deg,#a87a35 0%,#f3d79b 22%,#c4964a 40%,#fff3cf 50%,#b8893f 62%,#e9c27a 80%,#a87a35 100%);background-size:260% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:foil 7s linear infinite;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 @keyframes foil{to{background-position:-260% 0}}
@@ -141,7 +141,7 @@ body.past-cover .folio{opacity:1;transform:translate(-50%,0)}
 .lid-open{position:absolute;bottom:13%;left:0;right:0;font:600 11px/1 var(--ui);letter-spacing:.24em;text-transform:uppercase;color:rgba(243,215,155,.75);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 .lid-dim{position:absolute;inset:0;background:#000;opacity:var(--dim,0);pointer-events:none}
-.lid-back{transform:rotateY(180deg);background-color:#1b2669;
+.lid-back{transform:rotateY(180deg);background-color:#211a2b;
   background-image:radial-gradient(circle at 25% 25%,rgba(243,215,155,.22) 1.6px,transparent 2.2px),radial-gradient(circle at 75% 75%,rgba(243,215,155,.14) 1.6px,transparent 2.2px);background-size:20px 20px;
   box-shadow:inset -8px 0 14px -4px rgba(0,0,0,.5)}
 .drag-hint{position:absolute;left:0;right:0;bottom:3.5svh;margin:0;display:flex;justify-content:center;align-items:center;gap:10px;font:italic 400 15px/1 var(--display);color:var(--ink-soft);
@@ -453,7 +453,7 @@ html.intro-on,html.intro-on body{overflow:hidden}
   78%{opacity:1;transform:translateX(0) translateY(0) scale(1.04) rotateX(10deg) rotateY(0)}
   100%{opacity:1;transform:translateX(calc(var(--pw)*-1.7)) translateY(0) scale(3.4) rotateX(0) rotateY(0)}}
 .ib-back,.ib-block,.ib-leaf,.ib-cover{position:absolute;top:0;left:var(--pw);width:var(--pw);height:100%;transform-origin:0 50%;transform-style:preserve-3d}
-.ib-back{border-radius:3px 10px 10px 3px;transform:translateZ(-8px);background:linear-gradient(140deg,#2c40a3,#1b2669 55%,#111845);box-shadow:0 50px 80px -20px rgba(0,0,0,.85)}
+.ib-back{border-radius:3px 10px 10px 3px;transform:translateZ(-8px);background:linear-gradient(140deg,#3a2c45,#211a2b 55%,#140f1b);box-shadow:0 50px 80px -20px rgba(0,0,0,.85)}
 .ib-block{border-radius:2px 7px 7px 2px;transform:translateZ(-4px) scale(.985);background:#f2ead9;
   box-shadow:1px 1px 0 #e2d8c4,2px 2px 0 #d1c5ad,3px 3px 0 #e2d8c4,4px 4px 0 #c9bca2,5px 5px 0 #ddd2bc}
 .ib-block::before,.ib-leaf i::before{content:"";position:absolute;inset:13% 12% 12% 14%;
@@ -502,3 +502,20 @@ html:not(.js) .intro,html:not(.js) .intro-skip{display:none}
   .js .turn-demo .cb,.js .contents li,.js .sb,.js .ink-page .swatches button,.js .ink-page .ribbon-colors button,.js .hand .ic,.js .drawer-front,.js .checkout.rv{opacity:1}
   .js .sb{translate:none}
 }
+
+/* ---------- the candle: Lit's mark ---------- */
+.candle{display:block;width:100%;height:auto;overflow:visible}
+.candle .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 3.2s ease-in-out infinite}
+.candle .core{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 2.3s ease-in-out infinite reverse}
+.candle .halo{transform-box:fill-box;transform-origin:50% 50%;animation:halo 3.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1,1) skewX(0)}18%{transform:scale(.95,1.05) skewX(2deg)}37%{transform:scale(1.03,.95) skewX(-2.5deg)}55%{transform:scale(.97,1.07) skewX(1.5deg)}74%{transform:scale(1.02,.97) skewX(-1deg)}}
+@keyframes halo{50%{opacity:.72;transform:scale(.93)}}
+.mark-icon{display:block;width:28px;height:28px;border-radius:8px;overflow:hidden;flex:none}
+.lid-candle{display:block;width:calc(var(--pw)*.26);margin:0 auto -.1em;position:relative;z-index:1}
+.lid-front::before{content:"";position:absolute;left:50%;top:30%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,170,90,.22),rgba(255,140,80,.06) 50%,transparent);pointer-events:none;animation:halo 3.2s ease-in-out infinite}
+.lid-front .foil{position:relative}
+.intro .lid-candle .flame{animation:ignite .8s var(--e-over) .2s backwards,flicker 3.2s ease-in-out 1s infinite}
+@keyframes ignite{from{transform:scale(.05,.05);opacity:0}}
+.end-candle{display:block;width:44px;margin:26px auto 0;opacity:.9}
+@media (prefers-reduced-motion:reduce){.candle .flame,.candle .core,.candle .halo,.lid-front::before{animation:none}}

@@ -1,4 +1,4 @@
-/* Lectio site: the page is a book. Opening cover, chapters, and the small demos. No dependencies. */
+/* Lit site: the page is a book. Opening cover, chapters, and the small demos. No dependencies. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -515,7 +515,7 @@
       show(`<div class="icard shake"><div class="ic-head"><span>Checked out</span><span>Tonight</span></div>
         <h3><span class="sr">${best.t}</span><span class="tx" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h3>
         <p class="by">${best.a}</p><p class="why">${best.why}</p>
-        <div class="row"><a class="btn btn-ink" href="#take-it-home">Read it in Lectio</a><button class="btn btn-line" data-restart>Ask again</button></div>
+        <div class="row"><a class="btn btn-ink" href="#take-it-home">Read it in Lit</a><button class="btn btn-line" data-restart>Ask again</button></div>
         <span class="rstamp">Your next read<small>due tonight</small></span></div>`,
         card => type($('.tx', card), best.t));
     };

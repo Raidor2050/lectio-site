@@ -1,4 +1,4 @@
-/* Lectio site: interactive book with four page-turn styles (curl, slide, flip, scroll).
+/* Lit site: interactive book with four page-turn styles (curl, slide, flip, scroll).
    The curl folds the page along the perpendicular bisector of the dragged corner and
    its target point; the folded flap is the page mirrored across that line. */
 (() => {
