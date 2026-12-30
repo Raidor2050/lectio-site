@@ -1,44 +1,33 @@
-/* Lectio site: reveals, ambience and the small interactive demos. No dependencies. */
+/* Lectio site: the page is a book. Opening cover, chapters, and the small demos. No dependencies. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const RELEASES = 'https://github.com/Raidor2050/lectio-releases/releases/latest';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const API = 'https://api.github.com/repos/Raidor2050/lectio-releases/releases/latest';
 
-  /* ---------- split headline into words ---------- */
-  $$('[data-split]').forEach(el => {
-    const words = el.innerHTML.replace(/&nbsp;/g, '\u00a0').split(/ (?![^<]*>)/);
-    el.innerHTML = words.map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
-    el.setAttribute('aria-label', el.textContent);
+  /* ---------- chapter titles are set letter by letter ---------- */
+  $$('[data-letters]').forEach(el => {
+    const text = el.textContent.trim();
+    let i = 0;
+    el.innerHTML = text.split(' ').map(w => `<span class="wd" aria-hidden="true">${[...w].map(c => `<span class="l" style="--i:${i++}">${c}</span>`).join('')}</span>`).join(' ');
+    el.setAttribute('aria-label', text);
   });
 
   /* ---------- reveal on scroll ---------- */
+  $$('.prose > *, .turn-demo, .ch-sub, .hand-tip, .drawer, .checkout, .footnotes details, .footnotes .fn-title, .colophon p, .ink-text, .ink-note, .ink-tools, .ch-kicker')
+    .forEach((el, i) => el.classList.add('rv'));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -8% 0px', threshold: .12 });
-  $$('.reveal, [data-split], .card').forEach(el => io.observe(el));
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .15 });
+  $$('.rv, [data-letters]').forEach(el => io.observe(el));
 
-  /* pause decorative loops when off screen */
+  /* pause decorative loops off screen */
   const pauser = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
-  $$('.card, .aurora').forEach(el => pauser.observe(el));
-
-  /* ---------- nav, progress ---------- */
-  const nav = $('#nav'), bar = $('.progress i');
-  let lastY = scrollY, ticking = false;
-  function onScroll() {
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    nav.classList.toggle('scrolled', y > 20);
-    nav.classList.toggle('hide', y > 400 && y > lastY + 4);
-    if (y < lastY - 4 || y < 400) nav.classList.remove('hide');
-    lastY = y;
-    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    ticking = false;
-  }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
+  $$('.aurora, .ink-page').forEach(el => pauser.observe(el));
 
   /* ---------- lamp that follows the pointer ---------- */
   if (finePointer && !reduce) {
@@ -56,348 +45,466 @@
     }, { passive: true });
   }
 
-  /* ---------- dust motes in the lamplight ---------- */
+  /* ---------- letters and dust drifting in the lamplight; they shy away from the pointer ---------- */
   (() => {
     const cv = $('.dust');
-    if (reduce || !cv.getContext) return;
-    const ctx = cv.getContext('2d');
-    let w, h, dpr, motes = [], run = true, raf;
-    const N = Math.min(46, Math.round(innerWidth / 30));
+    const ctx = !reduce && cv.getContext ? cv.getContext('2d') : null;
+    if (!ctx) return;
+    let w, h, run = true, raf, px = -999, py = -999;
+    const GL = ['a', 'g', '&', '\u00b6', '\u00a7', 'Q', 'e', 'R', 'fi', '\u201c', '*', 'y', 'k', '?', 'L'];
+    const items = [];
     function size() {
-      dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
       w = innerWidth; h = innerHeight;
       cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     size(); addEventListener('resize', size);
-    for (let i = 0; i < N; i++) motes.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .4, vx: (Math.random() - .5) * .12, vy: -Math.random() * .18 - .04, a: Math.random() * .5 + .15, t: Math.random() * 6 });
+    const nG = Math.min(26, Math.round(innerWidth / 55)), nD = Math.min(30, Math.round(innerWidth / 45));
+    for (let i = 0; i < nG + nD; i++) {
+      const g = i < nG;
+      items.push({ g: g ? GL[i % GL.length] : null, x: Math.random() * w, y: Math.random() * h, s: g ? 14 + Math.random() * 30 : Math.random() * 1.4 + .4,
+        vx: (Math.random() - .5) * .14, vy: -(Math.random() * .2 + .05), a: g ? .05 + Math.random() * .1 : .15 + Math.random() * .45,
+        t: Math.random() * 6, rot: (Math.random() - .5) * .6, vr: (Math.random() - .5) * .003, ox: 0, oy: 0 });
+    }
+    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
+    document.addEventListener('pointerleave', () => { px = py = -999; });
     function draw() {
       ctx.clearRect(0, 0, w, h);
-      for (const m of motes) {
-        m.t += .01; m.x += m.vx + Math.sin(m.t) * .08; m.y += m.vy;
-        if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
-        if (m.x < -10) m.x = w + 10; if (m.x > w + 10) m.x = -10;
-        ctx.globalAlpha = m.a * (.6 + .4 * Math.sin(m.t * 2));
-        ctx.fillStyle = '#ffd9a8';
-        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd9a8';
+      for (const m of items) {
+        m.t += .01; m.x += m.vx + Math.sin(m.t) * .08; m.y += m.vy; m.rot += m.vr;
+        const dx = m.x + m.ox - px, dy = m.y + m.oy - py, d2 = dx * dx + dy * dy;
+        if (d2 < 19600) { const d = Math.sqrt(d2) || 1, f = (140 - d) / 140 * 3; m.ox += dx / d * f; m.oy += dy / d * f; }
+        m.ox *= .94; m.oy *= .94;
+        if (m.y < -40) { m.y = h + 40; m.x = Math.random() * w; }
+        if (m.x < -40) m.x = w + 40; else if (m.x > w + 40) m.x = -40;
+        const x = m.x + m.ox, y = m.y + m.oy;
+        ctx.globalAlpha = m.a * (.65 + .35 * Math.sin(m.t * 2));
+        if (m.g) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(m.rot);
+          ctx.font = `italic 400 ${m.s.toFixed(0)}px Fraunces, Georgia, serif`;
+          ctx.fillText(m.g, 0, 0); ctx.restore();
+        } else { ctx.beginPath(); ctx.arc(x, y, m.s, 0, 6.283); ctx.fill(); }
       }
       if (run) raf = requestAnimationFrame(draw);
     }
-    document.addEventListener('visibilitychange', () => { run = !document.hidden; if (run) raf = requestAnimationFrame(draw); else cancelAnimationFrame(raf); });
+    document.addEventListener('visibilitychange', () => { run = !document.hidden; cancelAnimationFrame(raf); if (run) raf = requestAnimationFrame(draw); });
     raf = requestAnimationFrame(draw);
   })();
 
-  /* ---------- magnetic buttons ---------- */
-  if (finePointer && !reduce) $$('.magnetic').forEach(b => {
-    b.addEventListener('pointermove', e => {
-      const r = b.getBoundingClientRect();
-      b.style.setProperty('--mx', ((e.clientX - r.left - r.width / 2) * .18).toFixed(1) + 'px');
-      b.style.setProperty('--my', ((e.clientY - r.top - r.height / 2) * .25).toFixed(1) + 'px');
-    });
-    b.addEventListener('pointerleave', () => { b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); });
-  });
-
-  /* card glow follows pointer */
-  if (finePointer) $$('.card').forEach(c => c.addEventListener('pointermove', e => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--px', (e.clientX - r.left) + 'px'); c.style.setProperty('--py', (e.clientY - r.top) + 'px');
-  }));
-
-  /* ---------- count-up numbers ---------- */
-  const cio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; cio.unobserve(e.target);
-    const el = e.target, to = +el.dataset.count;
-    if (reduce || !to) { el.textContent = to; return; }
-    const t0 = performance.now();
-    const step = now => { const u = Math.min(1, (now - t0) / 1100); el.textContent = Math.round(to * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(step); };
-    el.textContent = 0; requestAnimationFrame(step);
-  }), { threshold: .6 });
-  $$('[data-count]').forEach(el => cio.observe(el));
-
-  /* ---------- covers ---------- */
-  const BOOKS = [
-    ['Moby-Dick', 205, 'orn'], ['Pride and Prejudice', 330, 'orn sq'], ['Frankenstein', 150, 'orn ln'], ['The Odyssey', 28, 'orn'],
-    ['Jane Eyre', 6, 'orn sq'], ['Walden', 84, 'orn ln'], ['Meditations', 258, 'orn'], ['Little Women', 345, 'orn sq'],
-    ['The Time Machine', 190, 'orn ln'], ['Treasure Island', 38, 'orn'], ['Dracula', 352, 'orn sq'], ['The Art of War', 14, 'orn ln'],
-    ['Middlemarch', 120, 'orn'], ['Wuthering Heights', 230, 'orn sq'], ['Great Expectations', 48, 'orn ln'], ['Emma', 300, 'orn']
-  ];
-  const cover = (t, h, o, extra = '') => `<div class="cover ${extra}" style="--h:${h}"><i class="${o}"></i><span>${t}</span></div>`;
-  const shelf = $('[data-shelf]');
-  if (shelf) {
-    const pick = [0, 1, 6, 9, 2, 13];
-    const prog = [72, 100, 18, 0, 45, 0];
-    shelf.innerHTML = pick.map((b, i) => `<div class="book" style="--i:${i}">${cover(BOOKS[b][0], BOOKS[b][1], BOOKS[b][2], 'tilt')}${prog[i] ? `<span class="ring" style="--p:${prog[i]}"></span>` : ''}</div>`).join('');
+  /* ---------- scroll velocity: shelves sway, numerals lean, then settle ---------- */
+  const root = document.documentElement;
+  let vel = 0, lastY = scrollY, lastT = performance.now(), velRaf = 0;
+  function velLoop(now) {
+    const dt = Math.max(1, now - lastT), y = scrollY;
+    const inst = clamp((y - lastY) / dt * 4, -8, 8);
+    lastY = y; lastT = now;
+    vel += (inst - vel) * .14;
+    root.style.setProperty('--vel', vel.toFixed(3));
+    if (Math.abs(vel) > .01 || Math.abs(inst) > .01) velRaf = requestAnimationFrame(velLoop);
+    else { root.style.setProperty('--vel', 0); velRaf = 0; }
   }
-  $$('[data-bar]').forEach(b => b.style.setProperty('--v', b.dataset.bar));
-  ['a', 'b'].forEach((k, j) => {
-    const tr = $(`[data-marquee="${k}"]`); if (!tr) return;
-    const list = BOOKS.filter((_, i) => i % 2 === j);
-    const html = list.map(b => cover(...b)).join('');
-    tr.innerHTML = html + html;
-  });
+  if (!reduce) addEventListener('scroll', () => { if (!velRaf) { lastY = scrollY; lastT = performance.now(); velRaf = requestAnimationFrame(velLoop); } }, { passive: true });
 
-  /* 3D tilt toward the pointer */
-  if (finePointer && !reduce) $$('[data-tilt-scope]').forEach(scope => {
-    scope.addEventListener('pointermove', e => $$('.tilt', scope).forEach(c => {
-      const r = c.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / innerWidth, dy = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-      c.style.setProperty('--ry', (dx * 30).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-dy * 30).toFixed(2) + 'deg');
-    }));
-    scope.addEventListener('pointerleave', () => $$('.tilt', scope).forEach(c => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); }));
+  /* ---------- words light up as you read them ---------- */
+  const readable = reduce ? [] : $$('.prose p, .ink-note');
+  readable.forEach(p => {
+    const walk = n => [...n.childNodes].forEach(c => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
+          else { const sp = document.createElement('span'); sp.className = 'rw'; sp.textContent = t; frag.appendChild(sp); }
+        });
+        c.replaceWith(frag);
+      } else if (c.nodeType === 1 && !c.classList.contains('wave')) walk(c);
+    });
+    walk(p);
   });
+  const readWords = readable.map(p => $$('.rw', p));
+  function lightWords() {
+    const vh = innerHeight;
+    readable.forEach((p, i) => {
+      const r = p.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const q = clamp((vh * .85 - r.top) / (r.height + vh * .2), 0, 1);
+      const ws = readWords[i], n = Math.round(q * ws.length);
+      ws.forEach((wd, k) => wd.classList.toggle('lit', k < n));
+    });
+  }
 
-  /* ---------- page-turn books ---------- */
+  /* ---------- the books ---------- */
   const heroEl = $('#heroBook'), modeEl = $('#modeBook');
-  const hint = $('.hint');
+  let hero = null;
   if (window.Curlbook) {
-    const hero = new Curlbook(heroEl, { onchange: () => hint.classList.add('gone') });
-    heroEl.addEventListener('pointerdown', () => hint.classList.add('gone'), { once: true });
-    let hintTimer = 0;
-    new IntersectionObserver(es => es.forEach(e => {
-      clearInterval(hintTimer);
-      if (e.isIntersecting && !reduce) { setTimeout(() => hero.hint(), 1400); hintTimer = setInterval(() => hero.hint(), 6500); }
-    }), { threshold: .5 }).observe(heroEl);
+    const hint = $('.drag-hint');
+    const gone = () => hint.classList.add('gone');
+    hero = new Curlbook(heroEl, { onchange: gone });
+    heroEl.addEventListener('pointerdown', gone, { once: true });
 
-    const folio = $('[data-folio]');
+    const pageno = $('[data-pageno]');
     const mode = new Curlbook(modeEl, { onchange: i => {
-      folio.textContent = ((i % 6) + 6) % 6 + 1; folio.classList.remove('tick'); void folio.offsetWidth; folio.classList.add('tick');
+      pageno.textContent = ((i % 6) + 6) % 6 + 1;
+      pageno.classList.remove('tick'); void pageno.offsetWidth; pageno.classList.add('tick');
     } });
     $$('[data-turn]').forEach(b => b.addEventListener('click', () => b.dataset.turn === 'next' ? mode.next() : mode.prev()));
-    const tabs = $$('.turn-modes [data-mode]');
+    const tabs = $$('.contents [data-mode]');
     tabs.forEach(t => t.addEventListener('click', () => {
       tabs.forEach(x => x.setAttribute('aria-selected', x === t));
       mode.setMode(t.dataset.mode);
-      $('.turn-controls .folio').style.visibility = t.dataset.mode === 'scroll' ? 'hidden' : '';
-      if (t.dataset.mode !== 'scroll') setTimeout(() => mode.next(), 180);
+      $('.turn-controls .pageno').style.visibility = t.dataset.mode === 'scroll' ? 'hidden' : '';
+      if (t.dataset.mode !== 'scroll') setTimeout(() => mode.next(), 200);
     }));
-    $('.turn-modes').addEventListener('keydown', e => {
+    $('.contents').addEventListener('keydown', e => {
       const i = tabs.indexOf(document.activeElement); if (i < 0) return;
       const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
       if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); }
     });
   }
 
-  /* ---------- themes: ink spreads from the tap ---------- */
-  const tp = $('[data-theme-page]');
-  if (tp) $$('.swatches button').forEach(b => b.addEventListener('click', e => {
-    const th = b.dataset.theme; if (tp.dataset.theme === th) return;
-    $$('.swatches button').forEach(x => x.setAttribute('aria-checked', x === b));
-    const r = tp.getBoundingClientRect(), br = b.getBoundingClientRect();
-    const x = (e.clientX || br.left + br.width / 2) - r.left, y = (e.clientY || br.top) - r.top;
-    const rad = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
-    $$('.ink', tp).forEach(x => x.remove());
-    const ink = tp.cloneNode(true);
-    ink.removeAttribute('data-theme-page'); ink.dataset.theme = th; ink.classList.add('ink'); ink.setAttribute('aria-hidden', 'true');
-    ink.style.cssText = 'position:absolute;inset:0;margin:0;box-shadow:none';
-    tp.appendChild(ink);
-    const done = () => { tp.dataset.theme = th; ink.remove(); };
-    if (reduce || !ink.animate) return done();
-    ink.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${rad}px at ${x}px ${y}px)` }], { duration: 620, easing: 'cubic-bezier(.2,0,0,1)' }).onfinish = done;
-  }));
-
-  /* ---------- ribbon bookmark ---------- */
-  const RIB = { amber: '#FFB35C', coral: '#FF7A70', rose: '#FF8FC0', violet: '#B69CFF', sky: '#6CC4FF', teal: '#46D6C2', moss: '#A3D16A', silver: '#C9C4D3' };
-  const DEEP = { amber: '#B5651A', coral: '#D9483D', rose: '#D2457F', violet: '#7B5CE0', sky: '#1F7FD1', teal: '#13897A', moss: '#5E8A22', silver: '#6E6880' };
-  const rp = $('[data-ribbon-page]'), rib = rp && $('.ribbon', rp), rc = $('.ribbon-colors'), dropBtn = $('[data-ribbon-drop]');
-  if (rib) {
-    let on = false, col = 'coral';
-    rib.style.setProperty('--rib', DEEP[col]);
-    rc.innerHTML = Object.keys(RIB).map(k => `<button role="radio" aria-checked="${k === col}" aria-label="${k}" data-c="${k}" style="--c:${RIB[k]}"></button>`).join('');
-    const drop = () => {
-      on = true; rib.classList.add('on'); dropBtn.textContent = 'Remove ribbon';
-      if (reduce || !rib.animate) return;
-      rib.animate([
-        { transform: 'translateY(-110%) scaleY(1)', easing: 'cubic-bezier(.5,0,.9,.6)' },
-        { transform: 'translateY(6px) scaleY(1.06)', offset: .32, easing: 'cubic-bezier(.2,0,0,1)' },
-        { transform: 'translateY(-4px) scaleY(.98)', offset: .52 },
-        { transform: 'translateY(2px) scaleY(1.01)', offset: .72 },
-        { transform: 'translateY(0) scaleY(1)' }
-      ], { duration: 780 });
-      navigator.vibrate && navigator.vibrate(10);
+  /* ---------- the cover opens ---------- */
+  const tome = $('[data-tome]'), lid = $('[data-cover]'), opening = $('.opening');
+  let opened = false;
+  function afterOpen() {
+    opening.classList.add('opened');
+    if (!hero || reduce) return;
+    let timer = 0;
+    new IntersectionObserver(es => es.forEach(e => {
+      clearInterval(timer);
+      if (e.isIntersecting) { setTimeout(() => hero.hint(), 700); timer = setInterval(() => hero.hint(), 6500); }
+    }), { threshold: .5 }).observe(heroEl);
+  }
+  function openBook(instant) {
+    if (opened) return;
+    opened = true;
+    const mobile = matchMedia('(max-width: 760px)').matches;
+    const D = instant || reduce ? 0 : 1600;
+    tome.classList.add('moving');
+    lid.style.transition = 'none';
+    const t0 = performance.now();
+    const frame = now => {
+      const u = D ? clamp((now - t0) / D, 0, 1) : 1, e = easeInOut(u), a = -180 * e;
+      lid.style.transform = `rotateY(${a}deg)`;
+      lid.style.setProperty('--dim', (Math.min(1, -a / 90) * .5).toFixed(3));
+      lid.style.opacity = a < -120 ? Math.max(0, 1 - (-a - 120) / 55) : 1;
+      if (!mobile) { tome.style.setProperty('--shift', (1 - e).toFixed(4)); tome.style.setProperty('--vo', Math.min(1, e * 1.7).toFixed(3)); }
+      if (e > .55) tome.classList.add('open');
+      if (u < 1) requestAnimationFrame(frame);
+      else { lid.hidden = true; tome.classList.remove('moving'); tome.classList.add('open'); tome.style.setProperty('--vo', 1); tome.style.setProperty('--shift', 0); afterOpen(); }
     };
-    const lift = () => {
-      on = false; dropBtn.textContent = 'Drop ribbon';
-      const fin = () => rib.classList.remove('on');
-      if (reduce || !rib.animate) return fin();
-      rib.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(4px)', offset: .2 }, { transform: 'translateY(-110%) scaleY(.92)' }], { duration: 300, easing: 'cubic-bezier(.3,0,.8,.15)' }).onfinish = fin;
+    requestAnimationFrame(frame);
+  }
+  lid.addEventListener('click', () => openBook());
+  /* the open book leans toward your hand */
+  if (finePointer && !reduce) {
+    let tx = 0, ty = 0, cx = 0, cy = 0, tr = 0, holding = false;
+    const tilt = () => {
+      cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+      tome.style.setProperty('--try', cx.toFixed(2) + 'deg'); tome.style.setProperty('--trx', cy.toFixed(2) + 'deg');
+      tr = Math.abs(tx - cx) + Math.abs(ty - cy) > .02 ? requestAnimationFrame(tilt) : 0;
     };
-    dropBtn.addEventListener('click', () => on ? lift() : drop());
-    rp.addEventListener('click', e => { const r = rp.getBoundingClientRect(); if (e.clientX > r.right - 70 && e.clientY < r.top + 70) on ? lift() : drop(); });
-    rc.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      col = b.dataset.c; $$('button', rc).forEach(x => x.setAttribute('aria-checked', x === b));
-      rib.style.setProperty('--rib', DEEP[col]);
-      if (!on) return drop();
-      if (!reduce && rib.animate) rib.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)', offset: .3 }, { transform: 'rotate(3deg)', offset: .65 }, { transform: 'rotate(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.12)' });
+    const go = () => { if (!tr) tr = requestAnimationFrame(tilt); };
+    opening.addEventListener('pointermove', e => {
+      if (holding) return;
+      const r = opening.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - .5) * 9; ty = -((e.clientY - r.top) / r.height - .5) * 7;
+      go();
     });
-    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { setTimeout(drop, 500); o.disconnect(); } }), { threshold: .6 }).observe(rp);
+    opening.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
+    heroEl.addEventListener('pointerdown', () => { holding = true; tx = ty = 0; go(); });
+    addEventListener('pointerup', () => { holding = false; });
   }
 
-  /* ---------- read aloud: light each sentence in turn ---------- */
+  if (scrollY > innerHeight * .5 || reduce) openBook(true);
+  else {
+    setTimeout(() => openBook(), 1500);
+    addEventListener('scroll', function first() { if (scrollY > 20) { removeEventListener('scroll', first); openBook(); } }, { passive: true });
+  }
+
+  /* ---------- covers ---------- */
+  const BOOKS = [
+    ['Moby-Dick', 'Herman Melville', 205, 'orn'], ['Pride and Prejudice', 'Jane Austen', 330, 'orn sq'], ['Frankenstein', 'Mary Shelley', 150, 'orn ln'],
+    ['The Odyssey', 'Homer', 28, 'orn'], ['Jane Eyre', 'Charlotte Brontë', 6, 'orn sq'], ['Walden', 'Henry David Thoreau', 84, 'orn ln'],
+    ['Meditations', 'Marcus Aurelius', 258, 'orn'], ['Little Women', 'Louisa May Alcott', 345, 'orn sq'], ['The Time Machine', 'H. G. Wells', 190, 'orn ln'],
+    ['Treasure Island', 'Robert Louis Stevenson', 38, 'orn'], ['Dracula', 'Bram Stoker', 352, 'orn sq'], ['Middlemarch', 'George Eliot', 120, 'orn ln'],
+    ['Wuthering Heights', 'Emily Brontë', 230, 'orn'], ['Great Expectations', 'Charles Dickens', 48, 'orn sq']
+  ];
+  const cover = (t, h, o) => `<span class="cover" style="--h:${h}"><i class="${o}"></i><span class="t">${t}</span></span>`;
+  const track = $('[data-shelf]');
+  track.innerHTML = BOOKS.map((b, i) => `<div class="sb${i === 2 ? ' reading' : ''}">${cover(b[0], b[2], b[3])}${i === 2 ? '<span class="ring" style="--p:62"></span>' : ''}<span class="sb-cap"><b>${b[0]}</b><span>${i === 2 ? 'Continue reading · 62%' : b[1]}</span></span></div>`).join('')
+    + `<div class="sb add"><span class="cover"><span class="plus" aria-hidden="true">+</span></span><span class="sb-cap"><b>Your own books</b><span>Add any EPUB</span></span></div>`;
+  const sbs = $$('.sb', track);
+
+  /* ---------- scroll: ribbon, folio, parallax, shelf ---------- */
+  const rnav = $('.rnav'), rlis = $$('.rnav-list li'), folio = $('[data-folio]');
+  const chapters = $$('[data-chapter]'), numerals = $$('.numeral'), scene = $('.shelf-scene'), inkEl = $('[data-ink]');
+  let tops = [], maxScroll = 1, active = -1, ticking = false;
+  function measure() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    tops = chapters.map(s => s.getBoundingClientRect().top + scrollY);
+    rlis.forEach((li, i) => li.style.setProperty('--y', clamp((tops[i] || 0) / maxScroll, 0, 1).toFixed(4)));
+    onScroll();
+  }
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, vh = innerHeight;
+    rnav.style.setProperty('--p', clamp(y / maxScroll, 0, 1).toFixed(4));
+    document.body.classList.toggle('past-cover', y > vh * .6);
+    let a = 0;
+    tops.forEach((t, i) => { if (t <= y + vh * .45) a = i; });
+    if (a !== active) {
+      active = a;
+      rlis.forEach((li, i) => li.classList.toggle('on', i === a));
+      folio.textContent = chapters[a].dataset.chapter;
+      folio.classList.remove('swap'); void folio.offsetWidth; folio.classList.add('swap');
+    }
+    if (reduce) return;
+    const hp = clamp(y / (vh * .9), 0, 1);
+    tome.style.setProperty('--sc', (1 - hp * .16).toFixed(4));
+    tome.style.setProperty('--ty', (hp * -50).toFixed(1) + 'px');
+    tome.style.setProperty('--rx', (hp * 16).toFixed(2) + 'deg');
+    const ir = inkEl.getBoundingClientRect();
+    if (ir.top < vh && ir.bottom > 0) {
+      const fp = clamp((vh - ir.top) / (vh * .85), 0, 1);
+      if (fp < 1) { inkEl.classList.add("flood"); inkEl.style.setProperty('--flood', `ellipse(${(fp * 95 + 5).toFixed(1)}% ${(fp * 140 + 10).toFixed(1)}% at 50% 0%)`); }
+      else inkEl.classList.remove("flood");
+    }
+    lightWords();
+    numerals.forEach(n => {
+      const r = n.parentElement.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      n.style.setProperty('--par', ((r.top - vh * .4) * -.18).toFixed(1) + 'px');
+    });
+    const r = scene.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < vh) {
+      const total = scene.offsetHeight - vh;
+      const q = total > 0 ? clamp(-r.top / total, 0, 1) : 0;
+      const last = sbs[sbs.length - 1];
+      const dist = Math.max(0, last.offsetLeft + last.offsetWidth / 2 - innerWidth / 2);
+      const tx = -q * dist;
+      track.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
+      const mid = innerWidth / 2;
+      sbs.forEach(b => {
+        const cx = b.offsetLeft + b.offsetWidth / 2 + tx;
+        const d = clamp((cx - mid) / mid, -1.6, 1.6), ad = Math.abs(d);
+        b.style.setProperty('--ry', (-d * 34).toFixed(2) + 'deg');
+        b.style.setProperty('--tz', ((1 - Math.min(1, ad)) * 70).toFixed(1) + 'px');
+        b.style.setProperty('--ty', (Math.min(1, ad) * 14).toFixed(1) + 'px');
+        b.style.setProperty('--f', Math.max(0, 1 - ad * 2.4).toFixed(3));
+        b.firstElementChild.style.setProperty('--sheen', d.toFixed(3));
+      });
+    }
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  if (document.fonts) document.fonts.ready.then(measure);
+  new ResizeObserver(() => measure()).observe(document.body);
+  measure();
+
+  /* ---------- III. ink ---------- */
+  const TH = {
+    paper: { n: 'Paper', pg: '#f6f1e7', pgi: '#2a2622', pga: '#b5651a', pgs: '#776d63', dark: 0 },
+    sepia: { n: 'Sepia', pg: '#f1e3c8', pgi: '#46361f', pga: '#9a5b16', pgs: '#7d6a4b', dark: 0 },
+    sage:  { n: 'Sage',  pg: '#e3ead9', pgi: '#2f3a2c', pga: '#4d7a2a', pgs: '#5f6d58', dark: 0 },
+    rose:  { n: 'Rose',  pg: '#f6e3e6', pgi: '#4a2a33', pga: '#b23a66', pgs: '#85606b', dark: 0 },
+    dusk:  { n: 'Dusk',  pg: '#24202f', pgi: '#e9e3f2', pga: '#ffb35c', pgs: '#b3abc2', dark: 1 },
+    night: { n: 'Night', pg: '#000000', pgi: '#c9c4d3', pga: '#ffb35c', pgs: '#8c869a', dark: 1 }
+  };
+  const RIB = { amber: ['#FFB35C', '#B5651A'], coral: ['#FF7A70', '#D9483D'], rose: ['#FF8FC0', '#D2457F'], violet: ['#B69CFF', '#7B5CE0'], sky: ['#6CC4FF', '#1F7FD1'], teal: ['#46D6C2', '#13897A'], moss: ['#A3D16A', '#5E8A22'], silver: ['#C9C4D3', '#6E6880'] };
+  const ink = $('[data-ink]'), spill = $('.ink-spill', ink), sw = $('.swatches', ink), rib = $('.ribbon', ink), rc = $('.ribbon-colors', ink), dropBtn = $('[data-ribbon-drop]', ink);
+  let theme = 'dusk', ribCol = 'coral', ribOn = false;
+  const setText = t => {
+    const s = ink.style;
+    s.setProperty('--pgi', t.pgi); s.setProperty('--pga', t.pga); s.setProperty('--pgs', t.pgs);
+    s.setProperty('--pgl', t.dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)');
+    s.setProperty('--hl', t.dark ? 'rgba(157,178,255,.24)' : 'rgba(70,120,220,.17)');
+    s.setProperty('--mk', t.dark ? 'rgba(255,214,102,.36)' : 'rgba(255,196,0,.45)');
+    s.setProperty('--rib', RIB[ribCol][t.dark ? 0 : 1]);
+  };
+  sw.innerHTML = Object.entries(TH).map(([k, t]) => `<button role="radio" aria-checked="${k === theme}" aria-label="${t.n}" data-t="${k}" style="--sw:${t.pg};--swi:${t.pgi}">Aa</button>`).join('');
+  rc.innerHTML = Object.entries(RIB).map(([k, c]) => `<button role="radio" aria-checked="${k === ribCol}" aria-label="${k}" data-c="${k}" style="--c:${c[0]}"></button>`).join('');
+  sw.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.t === theme) return;
+    theme = b.dataset.t; const t = TH[theme];
+    $$('button', sw).forEach(x => x.setAttribute('aria-checked', x === b));
+    const r = ink.getBoundingClientRect(), br = b.getBoundingClientRect();
+    const x = (e.clientX || br.left + br.width / 2) - r.left, y = (e.clientY || br.top + br.height / 2) - r.top;
+    const rad = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    setText(t);
+    const done = () => { ink.style.setProperty('--pg', t.pg); spill.style.clipPath = 'circle(0 at 50% 50%)'; };
+    if (reduce || !spill.animate) return done();
+    spill.style.setProperty('--spill', t.pg);
+    const anim = spill.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${rad}px at ${x}px ${y}px)` }], { duration: 900, easing: 'cubic-bezier(.2,0,0,1)', fill: 'forwards' });
+    anim.onfinish = () => { done(); anim.cancel(); };
+  });
+  const drop = () => {
+    ribOn = true; rib.classList.add('on'); dropBtn.textContent = 'Lift ribbon';
+    if (reduce || !rib.animate) return;
+    rib.animate([
+      { transform: 'translateY(-110%) scaleY(1)', easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: 'translateY(6px) scaleY(1.06)', offset: .32, easing: 'cubic-bezier(.2,0,0,1)' },
+      { transform: 'translateY(-4px) scaleY(.98)', offset: .52 },
+      { transform: 'translateY(2px) scaleY(1.01)', offset: .72 },
+      { transform: 'translateY(0) scaleY(1)' }
+    ], { duration: 800 });
+    navigator.vibrate && navigator.vibrate(10);
+  };
+  const lift = () => {
+    ribOn = false; dropBtn.textContent = 'Drop ribbon';
+    const fin = () => rib.classList.remove('on');
+    if (reduce || !rib.animate) return fin();
+    rib.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(5px)', offset: .2 }, { transform: 'translateY(-110%) scaleY(.92)' }], { duration: 320, easing: 'cubic-bezier(.3,0,.8,.15)' }).onfinish = fin;
+  };
+  dropBtn.addEventListener('click', () => ribOn ? lift() : drop());
+  rc.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    ribCol = b.dataset.c; $$('button', rc).forEach(x => x.setAttribute('aria-checked', x === b));
+    ink.style.setProperty('--rib', RIB[ribCol][TH[theme].dark ? 0 : 1]);
+    if (!ribOn) return drop();
+    if (!reduce && rib.animate) rib.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-5deg)', offset: .3 }, { transform: 'rotate(3deg)', offset: .65 }, { transform: 'rotate(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.25,1.12)' });
+  });
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { setTimeout(drop, 600); o.disconnect(); } }), { threshold: .35 }).observe(ink);
+
+  /* read aloud: light each sentence in turn */
   const al = $('[data-aloud]');
   if (al) {
     const parts = [];
     al.childNodes.forEach(n => {
-      if (n.nodeType === 3) (n.textContent.match(/[^.!?]+[.!?]+/g) || []).forEach(s => parts.push(`<span class="s">${s.trim()}</span>`));
-      else parts.push(`<span class="s">${n.outerHTML}</span>`);
+      if (n.nodeType === 3) (n.textContent.match(/[^.!?]+[.!?]+/g) || []).forEach(s => s.trim() && parts.push(`<span class="s">${s.trim()}</span>`));
+      else if (n.nodeType === 1) parts.push(`<span class="s">${n.outerHTML}</span>`);
     });
     al.innerHTML = parts.join(' ');
     const ss = $$('.s', al); let k = -1, t = 0;
     const tick = () => { ss.forEach(s => s.classList.remove('now')); k = (k + 1) % (ss.length + 1); if (k < ss.length) ss[k].classList.add('now'); };
-    new IntersectionObserver(es => es.forEach(e => { clearInterval(t); if (e.isIntersecting && !reduce) { tick(); t = setInterval(tick, 2300); } })).observe(al);
+    new IntersectionObserver(es => es.forEach(e => { clearInterval(t); if (e.isIntersecting && !reduce) { tick(); t = setInterval(tick, 2400); } })).observe(al);
   }
 
-  /* ---------- Insights flashcards ---------- */
+  /* ---------- IV. a hand of Insights cards ---------- */
   const INSIGHTS = [
     { t: 'Meditations', a: 'Marcus Aurelius', h: 258, k: 'Events don\u2019t upset you. Your story about them does.', p: 'You rarely control what happens, but you always control the judgment you add to it. Drop the judgment and much of the hurt goes with it.' },
-    { t: 'The Art of War', a: 'Sun Tzu', h: 10, k: 'The best win is the fight you never had to have.', p: 'Know the ground, know your rival and above all know yourself. Most contests are decided by preparation long before anyone makes a move.' },
-    { t: 'Walden', a: 'Henry David Thoreau', h: 120, k: 'Simplify, and keep the difference.', p: 'Every thing you own asks for some of your time. Owning less leaves more of your life for the few things you would actually choose.' },
-    { t: 'The Autobiography', a: 'Benjamin Franklin', h: 205, k: 'Practise one virtue at a time, and keep score.', p: 'Franklin picked a single habit each week and tracked it on a small chart. Small, measured practice added up to a changed character.' },
-    { t: 'Letters from a Stoic', a: 'Seneca', h: 28, k: 'Guard your time more closely than your money.', p: 'People defend their property fiercely yet give their hours away to anyone who asks. Time is the one thing you can never earn back.' }
+    { t: 'The Art of War', a: 'Sun Tzu', h: 10, k: 'The best win is the fight you never have to have.', p: 'Know the ground, your rival and above all yourself. Most contests are decided by preparation long before anyone moves.' },
+    { t: 'Walden', a: 'Henry David Thoreau', h: 120, k: 'Simplify, and keep the difference.', p: 'Everything you own asks for some of your time. Owning less leaves more of your life for the few things you would choose.' },
+    { t: 'Autobiography', a: 'Benjamin Franklin', h: 205, k: 'Practise one virtue at a time, and keep score.', p: 'Franklin worked on a single habit each week and tracked it on a small chart. Small, measured practice added up to a changed character.' },
+    { t: 'Letters from a Stoic', a: 'Seneca', h: 28, k: 'Guard your time more closely than your money.', p: 'People defend their property fiercely, yet give their hours to anyone who asks. Time is the one thing you can never earn back.' }
   ];
-  const stage = $('[data-deck-stage]');
-  if (stage) {
-    let top = 0, busy = false;
-    const total = INSIGHTS.length;
-    $('[data-deck-total]').textContent = total;
-    const make = i => {
-      const c = INSIGHTS[i % total];
-      const el = document.createElement('div');
-      el.className = 'fc'; el.tabIndex = 0; el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', `${c.t} by ${c.a}. Press to flip.`);
-      el.style.setProperty('--h', c.h);
-      el.innerHTML = `<div class="face front"><small>Insight ${(i % total) + 1} of ${total}</small><h4>${c.t}</h4><span class="by">${c.a}</span>
-        <span class="tap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Tap to flip</span></div>
-        <div class="face back"><small>Key takeaway</small><h5>${c.k}</h5><p>${c.p}</p><span class="keep">${c.t} \u00b7 ${c.a}</span></div>`;
-      el.addEventListener('click', () => { if (!el.dataset.gone) flip(el); });
-      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(el); } else if (e.key === 'ArrowRight') next(); });
-      return el;
+  const hand = $('[data-hand]'), tip = $('[data-hand-tip]');
+  if (hand) {
+    const n = INSIGHTS.length;
+    hand.innerHTML = INSIGHTS.map((c, j) => `<div class="ic" role="button" tabindex="0" aria-pressed="false" aria-label="${c.t} by ${c.a}" style="--h:${c.h};z-index:${j + 1}">
+      <div class="inner">
+        <div class="face front"><small>Insight ${j + 1} of ${n}</small><h4>${c.t}</h4><span class="by">${c.a}</span></div>
+        <div class="face back"><small>Key takeaway</small><h5>${c.k}</h5><p>${c.p}</p></div>
+      </div></div>`).join('');
+    const cards = $$('.ic', hand);
+    const fan = () => {
+      const step = innerWidth < 600 ? 6 : 9;
+      cards.forEach((c, j) => c.style.setProperty('--rot', ((j - (n - 1) / 2) * step) + 'deg'));
     };
-    const flip = el => el.classList.toggle('flipped');
-    const pose = () => $$('.fc', stage).forEach((el, j) => {
-      el.style.zIndex = 10 - j;
-      el.style.transform = j ? `translate3d(${j * 14}px,${j * -10}px,${-j * 50}px) rotate(${j * 3}deg)` : '';
-      el.style.opacity = j > 2 ? 0 : 1 - j * .18;
-      el.style.pointerEvents = j ? 'none' : '';
-      el.tabIndex = j ? -1 : 0;
+    fan(); addEventListener('resize', fan);
+    const close = () => {
+      cards.forEach(c => { c.classList.remove('active', 'flipped'); c.setAttribute('aria-pressed', 'false'); });
+      hand.classList.remove('has-active'); tip.textContent = 'Pick a card';
+    };
+    const pickCard = c => {
+      if (c.classList.contains('active')) { close(); return; }
+      close();
+      c.classList.add('active'); c.setAttribute('aria-pressed', 'true'); hand.classList.add('has-active');
+      setTimeout(() => c.classList.contains('active') && c.classList.add('flipped'), reduce ? 0 : 380);
+      tip.textContent = 'Tap it again to put it back';
+    };
+    hand.addEventListener('click', e => { const c = e.target.closest('.ic'); c ? pickCard(c) : close(); });
+    hand.addEventListener('keydown', e => {
+      const c = e.target.closest('.ic'); if (!c) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickCard(c); }
+      else if (e.key === 'Escape') close();
     });
-    for (let j = 0; j < 4; j++) stage.appendChild(make(j));
-    pose();
-    const next = () => {
-      if (busy) return; busy = true;
-      const cur = $('.fc', stage);
-      const was = cur.classList.contains('flipped');
-      cur.dataset.gone = '1';
-      cur.classList.remove('flipped');
-      cur.style.transition = 'transform .6s cubic-bezier(.3,0,.8,.15), opacity .5s';
-      cur.style.transform = `translate3d(120%,-30px,0) rotate(18deg)${was ? ' rotateY(180deg)' : ''}`;
-      cur.style.opacity = 0;
-      setTimeout(() => {
-        cur.remove(); top++;
-        stage.appendChild(make(top + 3));
-        pose();
-        $('[data-deck-index]').textContent = (top % total) + 1;
-        busy = false;
-      }, reduce ? 0 : 420);
-    };
-    $('[data-deck="next"]').addEventListener('click', next);
-    $('[data-deck="flip"]').addEventListener('click', () => flip($('.fc', stage)));
-    // swipe the top card away
-    let sx = null;
-    stage.addEventListener('pointerdown', e => { sx = e.clientX; });
-    stage.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 60) next(); sx = null; });
   }
 
-  /* ---------- quiz ---------- */
-  const IC = {
-    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
-    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
-    heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-    cup: '<path d="M5 8h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v2M11 3v2"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>',
-    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-    wave: '<path d="M3 15c2 0 2-2 4.5-2S10 15 12 15s2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2S10 19 12 19s2-2 4.5-2 2.5 2 4.5 2M12 4l4 7H8z"/>',
-    home: '<path d="M4 11 12 4l8 7v9H4zM10 20v-5h4v5"/>',
-    city: '<path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/>',
-    mind: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'
-  };
+  /* ---------- V. the card catalogue quiz ---------- */
   const QS = [
-    { q: 'What are you in the mood for?', key: 'mood', o: [['adventure', 'Adventure', 'compass'], ['ideas', 'Big ideas', 'bulb'], ['love', 'Love and manners', 'heart'], ['eerie', 'Something eerie', 'moon']] },
-    { q: 'How much time do you have?', key: 'time', o: [['evening', 'An evening', 'cup'], ['weekend', 'A weekend', 'sun'], ['season', 'A whole season', 'cal']] },
-    { q: 'Pick a place to be.', key: 'place', o: [['sea', 'The open sea', 'wave'], ['house', 'A country house', 'home'], ['city', 'A foggy city', 'city'], ['mind', 'Inside your own head', 'mind']] }
+    { q: 'What are you in the mood for?', key: 'mood', s: 'Subject: mood', o: [['adventure', 'Adventure'], ['ideas', 'Big ideas'], ['love', 'Love and manners'], ['eerie', 'Something eerie']] },
+    { q: 'How much time do you have?', key: 'time', s: 'Subject: time', o: [['evening', 'An evening'], ['weekend', 'A weekend'], ['season', 'A whole season']] },
+    { q: 'Pick a place to be.', key: 'place', s: 'Subject: place', o: [['sea', 'The open sea'], ['house', 'A country house'], ['city', 'A foggy city'], ['mind', 'Inside your own head']] }
   ];
   const RECS = [
-    { t: 'Treasure Island', a: 'Robert Louis Stevenson', h: 38, o: 'orn', mood: 'adventure', time: 'weekend', place: 'sea', why: 'A map, a mutiny and a cook you can\u2019t quite trust. It moves fast and never lets go.' },
-    { t: 'Moby-Dick', a: 'Herman Melville', h: 205, o: 'orn', mood: 'adventure', time: 'season', place: 'sea', why: 'A long voyage worth taking slowly: part chase, part sermon, all ocean.' },
-    { t: 'Pride and Prejudice', a: 'Jane Austen', h: 330, o: 'orn sq', mood: 'love', time: 'weekend', place: 'house', why: 'Sharp, funny and warm. Two proud people learn to read each other properly.' },
-    { t: 'Persuasion', a: 'Jane Austen', h: 345, o: 'orn ln', mood: 'love', time: 'evening', place: 'sea', why: 'A quiet second chance at love, with the sea air of Lyme blowing through it.' },
-    { t: 'Frankenstein', a: 'Mary Shelley', h: 150, o: 'orn ln', mood: 'eerie', time: 'weekend', place: 'mind', why: 'Less a monster story than a haunting one about making something and walking away.' },
-    { t: 'Strange Case of Dr Jekyll and Mr Hyde', a: 'Robert Louis Stevenson', h: 260, o: 'orn sq', mood: 'eerie', time: 'evening', place: 'city', why: 'Fog, footsteps and a locked door. You can finish it before the tea goes cold.' },
-    { t: 'Meditations', a: 'Marcus Aurelius', h: 258, o: 'orn', mood: 'ideas', time: 'evening', place: 'mind', why: 'Short notes an emperor wrote to himself. Read a page, then think about it all day.' },
-    { t: 'Walden', a: 'Henry David Thoreau', h: 84, o: 'orn ln', mood: 'ideas', time: 'season', place: 'house', why: 'Two years in a cabin by a pond, and a gentle case for wanting less.' },
-    { t: 'The Adventures of Sherlock Holmes', a: 'Arthur Conan Doyle', h: 20, o: 'orn sq', mood: 'adventure', time: 'evening', place: 'city', why: 'Twelve tidy mysteries in gaslit London. One a night is the perfect dose.' },
-    { t: 'Dracula', a: 'Bram Stoker', h: 352, o: 'orn', mood: 'eerie', time: 'season', place: 'house', why: 'Told in letters and diaries, it creeps up on you one entry at a time.' }
+    { t: 'Treasure Island', a: 'Robert Louis Stevenson', mood: 'adventure', time: 'weekend', place: 'sea', why: 'A map, a mutiny and a cook you can\u2019t quite trust. It moves fast and never lets go.' },
+    { t: 'Moby-Dick', a: 'Herman Melville', mood: 'adventure', time: 'season', place: 'sea', why: 'A long voyage worth taking slowly: part chase, part sermon, all ocean.' },
+    { t: 'Pride and Prejudice', a: 'Jane Austen', mood: 'love', time: 'weekend', place: 'house', why: 'Sharp, funny and warm. Two proud people learn to read each other properly.' },
+    { t: 'Persuasion', a: 'Jane Austen', mood: 'love', time: 'evening', place: 'sea', why: 'A quiet second chance at love, with sea air blowing through it.' },
+    { t: 'Frankenstein', a: 'Mary Shelley', mood: 'eerie', time: 'weekend', place: 'mind', why: 'Less a monster story than a haunting one about making something and walking away.' },
+    { t: 'Dr Jekyll and Mr Hyde', a: 'Robert Louis Stevenson', mood: 'eerie', time: 'evening', place: 'city', why: 'Fog, footsteps and a locked door. You can finish it before the tea goes cold.' },
+    { t: 'Meditations', a: 'Marcus Aurelius', mood: 'ideas', time: 'evening', place: 'mind', why: 'Short notes an emperor wrote to himself. Read a page, then think about it all day.' },
+    { t: 'Walden', a: 'Henry David Thoreau', mood: 'ideas', time: 'season', place: 'house', why: 'Two years in a cabin by a pond, and a gentle case for wanting less.' },
+    { t: 'The Adventures of Sherlock Holmes', a: 'Arthur Conan Doyle', mood: 'adventure', time: 'evening', place: 'city', why: 'Twelve tidy mysteries in gaslit London. One a night is the perfect dose.' },
+    { t: 'Dracula', a: 'Bram Stoker', mood: 'eerie', time: 'season', place: 'house', why: 'Told in letters and diaries, it creeps up on you one entry at a time.' }
   ];
-  const qc = $('[data-quiz]');
-  if (qc) {
-    const body = $('.quiz-body', qc), prog = $('.quiz-progress', qc);
-    let step = 0, ans = {};
-    const swap = html => {
-      const old = $('.q-step', body);
-      const put = () => { body.innerHTML = html; const f = $('button', body); f && step > 0 && f.focus({ preventScroll: true }); };
-      if (old && !reduce) { old.classList.add('out'); setTimeout(put, 260); } else put();
+  const quiz = $('[data-quiz]');
+  if (quiz) {
+    const slot = $('.drawer-slot', quiz);
+    let step = 0, ans = {}, typing = 0;
+    const CH = 26;
+    const type = (el, text, done) => {
+      clearInterval(typing);
+      if (reduce) { el.textContent = text; done && done(); return; }
+      let i = 0; el.textContent = '';
+      typing = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) { clearInterval(typing); done && done(); } }, CH);
     };
-    const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+    const show = (html, after) => {
+      const old = $('.icard', slot);
+      const put = () => { slot.innerHTML = html; after && after($('.icard', slot)); };
+      if (old && !reduce) { old.classList.add('out'); setTimeout(put, 380); } else put();
+    };
     const ask = () => {
       const Q = QS[step];
-      prog.style.setProperty('--q', step / QS.length);
-      swap(`<div class="q-step"><small>Question ${step + 1} of ${QS.length}</small><h3>${Q.q}</h3>
-        <div class="q-opts">${Q.o.map((o, i) => `<button style="--i:${i}" data-v="${o[0]}"><span class="em">${svg(o[2])}</span>${o[1]}</button>`).join('')}</div></div>`);
+      const d0 = reduce ? 0 : Q.q.length * CH + 120;
+      show(`<div class="icard"><div class="ic-head"><span>${Q.s}</span><span>Card ${step + 1} of ${QS.length}</span></div>
+        <h3><span class="sr">${Q.q}</span><span class="tx" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h3>
+        <ul class="ic-opts" style="--d0:${d0}ms">${Q.o.map((o, i) => `<li><button style="--i:${i}" data-v="${o[0]}"><span class="box" aria-hidden="true">[ ]</span> ${o[1]}</button></li>`).join('')}</ul></div>`,
+        card => {
+          type($('.tx', card), Q.q, () => { if (step > 0) { const f = $('button', card); f && f.focus({ preventScroll: true }); } });
+        });
     };
     const result = () => {
-      prog.style.setProperty('--q', 1);
       const score = b => (b.mood === ans.mood ? 4 : 0) + (b.time === ans.time ? 2 : 0) + (b.place === ans.place ? 2 : 0);
       const best = RECS.slice().sort((a, b) => score(b) - score(a))[0];
-      swap(`<div class="q-step q-result"><div class="cover" style="--h:${best.h}"><i class="${best.o}"></i><span>${best.t}</span></div>
-        <div><small>Your next read</small><h3>${best.t}</h3><p class="by">${best.a}</p><p class="why">${best.why}</p>
-        <div class="row"><a class="btn btn-primary" href="#download">Read it in Lectio</a><button class="btn btn-ghost" data-restart>Take it again</button></div></div></div>`);
-      if (!reduce) setTimeout(() => {
-        const cf = document.createElement('div'); cf.className = 'confetti';
-        const cols = ['#FFB35C', '#FF7A70', '#B69CFF', '#6CC4FF', '#46D6C2', '#A3D16A'];
-        cf.innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="background:${cols[i % 6]};--x:${(Math.random() - .5) * 600}px;--y:${(Math.random() - .7) * 360}px;--r:${Math.random() * 720 - 360}deg;animation-delay:${Math.random() * .15}s"></i>`).join('');
-        qc.appendChild(cf); setTimeout(() => cf.remove(), 1800);
-      }, 300);
+      show(`<div class="icard shake"><div class="ic-head"><span>Checked out</span><span>Tonight</span></div>
+        <h3><span class="sr">${best.t}</span><span class="tx" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span></h3>
+        <p class="by">${best.a}</p><p class="why">${best.why}</p>
+        <div class="row"><a class="btn btn-ink" href="#take-it-home">Read it in Lectio</a><button class="btn btn-line" data-restart>Ask again</button></div>
+        <span class="rstamp">Your next read<small>due tonight</small></span></div>`,
+        card => type($('.tx', card), best.t));
     };
-    body.addEventListener('click', e => {
+    slot.addEventListener('click', e => {
       if (e.target.closest('[data-restart]')) { step = 0; ans = {}; ask(); return; }
-      const b = e.target.closest('.q-opts button'); if (!b) return;
-      $$('.q-opts button', body).forEach(x => x.disabled = true);
-      b.classList.add('pick');
+      const b = e.target.closest('.ic-opts button'); if (!b || b.disabled) return;
+      $$('.ic-opts button', slot).forEach(x => x.disabled = true);
+      b.classList.add('pick'); $('.box', b).textContent = '[x]';
       ans[QS[step].key] = b.dataset.v; step++;
-      setTimeout(() => step < QS.length ? ask() : result(), reduce ? 0 : 320);
+      setTimeout(() => step < QS.length ? ask() : result(), reduce ? 0 : 420);
     });
-    ask();
+    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { ask(); o.disconnect(); } }), { threshold: .3 }).observe(quiz);
   }
 
-  /* ---------- downloads ---------- */
+  /* ---------- VI. downloads ---------- */
   const ua = navigator.userAgent;
   const os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : null;
-  const dlA = $('[data-dl="android"]'), dlW = $('[data-dl="windows"]');
+  const dlA = $('[data-dl="android"]'), dlW = $('[data-dl="windows"]'), primary = $('[data-dl-primary]');
   if (os) {
-    (os === 'android' ? dlA : dlW).classList.add('mine');
-    $('[data-dl-primary] span').textContent = os === 'android' ? 'Download for Android' : 'Download for Windows';
+    $(`[data-row="${os}"]`).classList.add('mine');
+    $('span', primary).textContent = os === 'android' ? 'Download for Android' : 'Download for Windows';
   }
-  const primary = $('[data-dl-primary]');
   const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
   function apply(rel) {
     if (!rel || !rel.tag_name) return;
     const assets = rel.assets || [];
     const apk = assets.find(a => /\.apk$/i.test(a.name));
     const win = assets.find(a => /setup.*\.exe$/i.test(a.name)) || assets.find(a => /\.msi$/i.test(a.name)) || assets.find(a => /\.exe$/i.test(a.name));
-    const v = rel.tag_name.replace(/^v/i, '');
-    if (apk) { dlA.href = apk.browser_download_url; $('[data-dl-meta]', dlA).textContent = `Version ${v} \u00b7 APK \u00b7 ${fmt(apk.size)}`; }
-    if (win) { dlW.href = win.browser_download_url; $('[data-dl-meta]', dlW).textContent = `Version ${v} \u00b7 ${/\.msi$/i.test(win.name) ? 'MSI' : 'Installer'} \u00b7 ${fmt(win.size)}`; }
-    $('[data-version]').textContent = `Version ${v} \u00b7 Free for Android and Windows`;
+    const v = String(rel.tag_name).replace(/^v/i, '');
+    if (apk) { dlA.href = apk.browser_download_url; $('[data-dl-meta]', dlA.closest('.co-row')).textContent = `APK · v${v} · ${fmt(apk.size)}`; }
+    if (win) { dlW.href = win.browser_download_url; $('[data-dl-meta]', dlW.closest('.co-row')).textContent = `${/\.msi$/i.test(win.name) ? 'MSI' : 'Installer'} · v${v} · ${fmt(win.size)}`; }
+    $('[data-version]').textContent = `Version ${v} · free for Android and Windows`;
     $('[data-version-line]').textContent = `Version ${v} is out now, free for Android and Windows.`;
     if (os === 'android' && apk) primary.href = apk.browser_download_url;
     if (os === 'windows' && win) primary.href = win.browser_download_url;
@@ -407,8 +514,12 @@
     if (c && Date.now() - c.t < 6e5) apply(c.r);
     else fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
       .then(r => r.ok ? r.json() : null)
-      .then(r => { if (r) { sessionStorage.setItem('lectio-rel', JSON.stringify({ t: Date.now(), r: { tag_name: r.tag_name, assets: (r.assets || []).map(a => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })) } })); apply(r); } })
+      .then(r => {
+        if (!r) return;
+        const slim = { tag_name: r.tag_name, assets: (r.assets || []).map(a => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })) };
+        try { sessionStorage.setItem('lectio-rel', JSON.stringify({ t: Date.now(), r: slim })); } catch (_) {}
+        apply(slim);
+      })
       .catch(() => {});
   } catch (_) {}
-  [dlA, dlW].forEach(a => a && !a.href && (a.href = RELEASES));
 })();

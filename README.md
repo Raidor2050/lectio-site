@@ -5,7 +5,7 @@ The landing page for [Lectio](https://raidor2050.github.io/lectio-site/), a flui
 Plain HTML, CSS and JavaScript with no build step and no dependencies. GitHub Pages serves it straight from `main`.
 
 - `index.html`: the page
-- `assets/css/site.css`: styles ("Lamplight" design: dark, warm, amber accent)
+- `assets/css/site.css`: styles. The page is laid out as a book: a cover that opens, six chapters, a ribbon bookmark that tracks your place
 - `assets/js/curl.js`: the interactive book with curl, slide, flip and scroll page turns
 - `assets/js/site.js`: reveals, ambience, demos (themes, ribbon, read aloud, Insights, quiz) and download buttons
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lectio — an ebook reader that moves like paper</title>
-<meta name="claude:search" content="Landing page for Lectio, an animated ebook reader for Android and Windows. Visitors turn the pages of a sample book with a draggable paper curl, try reading themes, ribbon bookmarks, Insights flashcards and a three-question book quiz, then download the app. Dark, warm design with an amber accent. A product website like an app store landing page.">
+<meta name="claude:search" content="Landing page for Lectio, an animated ebook reader for Android and Windows, laid out as a book. A cover opens on load, chapters scroll past, a bookshelf slides sideways, the page spills new ink colours, Insights flashcards fan out like a hand of cards and a library card-catalogue quiz suggests a book. Downloads are rubber stamps on a library checkout card.">
 <meta name="description" content="Lectio is a fluid, beautifully animated ebook reader for Android and Windows. Real page curls, a living library, Insights flashcards, ribbon bookmarks and a quiz that finds your next book.">
 <meta name="theme-color" content="#0e0d12">
 <meta name="color-scheme" content="dark">
@@ -17,305 +17,228 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="progress" aria-hidden="true"><i></i></div>
 <canvas class="dust" aria-hidden="true"></canvas>
 <div class="lamp" aria-hidden="true"></div>
 
-<header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Lectio home">
-    <img src="assets/img/icon.svg" alt="" width="28" height="28">
-    <span>Lectio</span>
-  </a>
-  <nav class="nav-links" aria-label="Sections">
-    <a href="#turn">Page turns</a>
-    <a href="#features">Features</a>
-    <a href="#insights">Insights</a>
-    <a href="#quiz">Quiz</a>
-  </nav>
-  <a class="btn btn-sm btn-primary magnetic" href="#download" data-dl-nav>Download</a>
+<!-- top: wordmark and one action -->
+<header class="top" id="topbar">
+  <a class="mark" href="#top" aria-label="Lectio, back to the cover"><img src="assets/img/icon.svg" alt="" width="26" height="26"><span>Lectio</span></a>
+  <a class="pill" href="#take-it-home" data-dl-nav>Download</a>
 </header>
+
+<!-- the bookmark ribbon is the progress bar and the table of contents -->
+<nav class="rnav" aria-label="Chapters">
+  <div class="rnav-track" aria-hidden="true"><i class="rnav-fill"></i></div>
+  <ol class="rnav-list">
+    <li><a href="#top"><b>Cover</b></a></li>
+    <li><a href="#the-turn"><b>I</b><span>The turn</span></a></li>
+    <li><a href="#the-shelf"><b>II</b><span>The shelf</span></a></li>
+    <li><a href="#ink"><b>III</b><span>Ink</span></a></li>
+    <li><a href="#insights"><b>IV</b><span>Insights</span></a></li>
+    <li><a href="#catalogue"><b>V</b><span>The catalogue</span></a></li>
+    <li><a href="#take-it-home"><b>VI</b><span>Take it home</span></a></li>
+  </ol>
+</nav>
+
+<!-- folio at the foot of the screen, like the page number of a book -->
+<div class="folio" aria-hidden="true"><span data-folio>Cover</span></div>
 
 <main id="main">
 
-<!-- HERO -->
-<section class="hero" id="top">
+<!-- COVER: a closed book that opens into the first spread -->
+<section class="opening" id="top" data-chapter="Cover">
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="hero-copy">
-    <p class="kicker reveal">Ebook reader for Android &amp; Windows</p>
-    <h1 class="display split" data-split>Books that move like&nbsp;<em>paper.</em></h1>
-    <p class="lede reveal" style="--d:.35s">Lectio is a calm, fast reader where every page bends, every cover opens and every gesture follows your finger. Bring your own EPUBs, or let it find your next favourite.</p>
-    <div class="cta reveal" style="--d:.5s">
-      <a class="btn btn-primary btn-lg magnetic" href="#download" data-dl-primary>
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-        <span>Download Lectio</span>
-      </a>
-      <a class="btn btn-ghost btn-lg" href="#turn">Turn a page
-        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </a>
+  <div class="tome" data-tome>
+    <div class="leaf verso">
+      <div class="verso-in">
+        <p class="eyebrow">An ebook reader for Android &amp; Windows</p>
+        <h1 class="title-page">Books that move like <em>paper.</em></h1>
+        <p class="lede">Every page bends, every cover opens and every gesture follows your finger. Bring your own EPUBs, or let Lectio find your next favourite.</p>
+        <div class="cta">
+          <a class="btn btn-ink" href="#take-it-home" data-dl-primary>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span>Download Lectio</span>
+          </a>
+          <a class="btn btn-line" href="#the-turn">Read on</a>
+        </div>
+        <p class="imprint" data-version>Free · Android APK and Windows installer</p>
+      </div>
     </div>
-    <p class="meta reveal" style="--d:.6s"><span class="dot"></span><span data-version>Free download · Android APK and Windows installer</span></p>
-  </div>
-
-  <div class="hero-stage reveal" style="--d:.2s">
-    <div class="device">
-      <div class="device-glow" aria-hidden="true"></div>
+    <div class="leaf recto">
       <div class="curlbook" id="heroBook" tabindex="0" role="group" aria-roledescription="interactive book" aria-label="Sample book. Drag the page corner, tap the edges or use the arrow keys to turn pages."></div>
+      <button class="lid" data-cover aria-label="Open the book">
+        <span class="lid-front">
+          <span class="lid-rule"></span>
+          <span class="foil">Lectio</span>
+          <span class="lid-sub">a reader that moves like paper</span>
+          <span class="lid-orn" aria-hidden="true"></span>
+          <span class="lid-open">Tap to open</span>
+          <span class="lid-dim"></span>
+        </span>
+        <span class="lid-back"></span>
+      </button>
     </div>
-    <p class="hint" aria-hidden="true"><span class="hint-hand"></span>Drag the corner</p>
   </div>
+  <p class="drag-hint" aria-hidden="true"><span class="hand-dot"></span>Now drag the corner</p>
 </section>
 
-<!-- NUMBERS -->
-<section class="strip" aria-label="Lectio in numbers">
-  <div class="stat reveal"><b data-count="4">4</b><span>page-turn styles</span></div>
-  <div class="stat reveal" style="--d:.08s"><b data-count="6">6</b><span>reading themes</span></div>
-  <div class="stat reveal" style="--d:.16s"><b data-count="8">8</b><span>ribbon colours</span></div>
-  <div class="stat reveal" style="--d:.24s"><b data-count="0">0</b><span>ads or trackers</span></div>
-</section>
-
-<!-- PAGE TURN -->
-<section class="section turn" id="turn">
-  <div class="section-head">
-    <p class="kicker reveal">Page turns</p>
-    <h2 class="h2 reveal">A fold you can feel.</h2>
-    <p class="sub reveal">The page bends along a real fold line, shows its back, casts a shadow and springs home if you change your mind. Flick to finish a turn. Hesitate and it settles back.</p>
+<!-- I. THE TURN -->
+<section class="chapter turn" id="the-turn" data-chapter="I · The turn">
+  <div class="ch-head">
+    <span class="numeral" aria-hidden="true">I</span>
+    <p class="ch-kicker">Chapter one</p>
+    <h2 class="ch-title" data-letters>The turn</h2>
   </div>
   <div class="turn-grid">
-    <ul class="turn-modes reveal" role="tablist" aria-label="Page-turn style">
-      <li><button role="tab" aria-selected="true" data-mode="curl"><b>Curl</b><span>Real paper fold with see-through text</span></button></li>
-      <li><button role="tab" aria-selected="false" data-mode="slide"><b>Slide</b><span>Parallax glide, light and quick</span></button></li>
-      <li><button role="tab" aria-selected="false" data-mode="flip"><b>Flip</b><span>A 3D hinge at the spine</span></button></li>
-      <li><button role="tab" aria-selected="false" data-mode="scroll"><b>Scroll</b><span>One continuous column</span></button></li>
-    </ul>
-    <div class="turn-demo reveal">
+    <div class="prose">
+      <p class="dropcap">A page in Lectio bends along a real fold line. It shows its back, casts a shadow and springs home if you change your mind. Flick to finish a turn; hesitate and it settles back.</p>
+      <p>Pick a style from the contents and turn a page. The current, next and previous pages wait in their own layers, so a turn starts on the very first frame of your drag.</p>
+      <ol class="contents" role="tablist" aria-label="Page-turn style">
+        <li><button role="tab" aria-selected="true" data-mode="curl"><span>Curl</span><i></i><em>a paper fold</em></button></li>
+        <li><button role="tab" aria-selected="false" data-mode="slide"><span>Slide</span><i></i><em>a parallax glide</em></button></li>
+        <li><button role="tab" aria-selected="false" data-mode="flip"><span>Flip</span><i></i><em>a hinge at the spine</em></button></li>
+        <li><button role="tab" aria-selected="false" data-mode="scroll"><span>Scroll</span><i></i><em>one long column</em></button></li>
+      </ol>
+    </div>
+    <figure class="turn-demo">
       <div class="curlbook small" id="modeBook" tabindex="0" role="group" aria-roledescription="interactive book" aria-label="Page-turn demo. Drag, tap the edges or use the arrow keys."></div>
-      <div class="turn-controls">
+      <figcaption class="turn-controls">
         <button class="ib" data-turn="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <span class="folio" aria-live="polite">Page <b data-folio>1</b></span>
+        <span class="pageno" aria-live="polite">page <b data-pageno>1</b></span>
         <button class="ib" data-turn="next" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- II. THE SHELF: scrolling down slides the shelf sideways -->
+<section class="shelf-scene" id="the-shelf" data-chapter="II · The shelf">
+  <div class="shelf-pin">
+    <div class="ch-head left">
+      <span class="numeral" aria-hidden="true">II</span>
+      <p class="ch-kicker">Chapter two</p>
+      <h2 class="ch-title" data-letters>The shelf</h2>
+      <p class="ch-sub">Covers lean toward you as they pass, rise onto the shelf and open straight into the page. Add your own EPUBs with a tap.</p>
+    </div>
+    <div class="shelf-rail">
+      <div class="shelf-track" data-shelf></div>
+      <div class="shelf-line" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- III. INK: the whole chapter is a page you can recolour -->
+<section class="ink-page" id="ink" data-chapter="III · Ink" data-ink>
+  <div class="ink-spill" aria-hidden="true"></div>
+  <svg class="ribbon" viewBox="0 0 28 64" aria-hidden="true"><path d="M0 0h28v64l-14-10L0 64z"/><path class="sheen" d="M3 0h4v56l-4 3z"/></svg>
+  <div class="ink-in">
+    <div class="ch-head">
+      <p class="ch-kicker">Chapter three</p>
+      <h2 class="ch-title" data-letters>Ink</h2>
+    </div>
+    <p class="ink-text" data-aloud>The keeper climbed the hundred stairs at dusk. Below, the sea worked at the rocks the way it always had, patient and unhurried. <mark class="hl">He lit the great lamp and the whole coast seemed to exhale.</mark> Somewhere out there, a boat turned for home.</p>
+    <p class="ink-note"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lectio reads aloud, lighting each sentence and turning the page for you. Select any line and the highlight sweeps in.</p>
+    <div class="ink-tools">
+      <div class="ink-group">
+        <span class="ink-label">Page colour</span>
+        <div class="swatches" role="radiogroup" aria-label="Reading theme"></div>
+      </div>
+      <div class="ink-group">
+        <span class="ink-label">Ribbon</span>
+        <div class="ribbon-colors" role="radiogroup" aria-label="Ribbon colour"></div>
+        <button class="btn btn-sm btn-line" data-ribbon-drop>Drop ribbon</button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FEATURES -->
-<section class="section" id="features">
-  <div class="section-head">
-    <p class="kicker reveal">Everything in its place</p>
-    <h2 class="h2 reveal">Quiet chrome. The book is the light.</h2>
-    <p class="sub reveal">A dark, warm room where only what you can touch is lit. Every animation answers one question: where did that come from, and where did it go?</p>
+<!-- IV. INSIGHTS: a fanned hand of cards -->
+<section class="chapter insights" id="insights" data-chapter="IV · Insights">
+  <div class="ch-head">
+    <span class="numeral" aria-hidden="true">IV</span>
+    <p class="ch-kicker">Chapter four</p>
+    <h2 class="ch-title" data-letters>Insights</h2>
+    <p class="ch-sub">Takeaways from famous books, written fresh as five-minute flashcards. Pick a card from the hand and turn it over.</p>
   </div>
+  <div class="hand" data-hand role="group" aria-label="Insights flashcards"></div>
+  <p class="hand-tip" aria-live="polite" data-hand-tip>Pick a card</p>
+</section>
 
-  <div class="bento">
-    <!-- Library -->
-    <article class="card wide reveal" data-tilt-scope>
-      <div class="card-copy">
-        <h3>A library that's alive</h3>
-        <p>Covers tilt toward your hand, rise onto the shelf and open straight into the page. Add EPUBs with a tap or drop them in.</p>
-      </div>
-      <div class="lib-demo">
-        <div class="continue">
-          <div class="cover c-amber tilt" style="--h:28"><span>The Lamplighter</span></div>
-          <div class="continue-info">
-            <small>Continue reading</small>
-            <b>The Lamplighter</b>
-            <span>Chapter 4 · 18 min left</span>
-            <div class="bar"><i data-bar="0.62"></i></div>
-          </div>
-        </div>
-        <div class="shelf" data-shelf></div>
-      </div>
-    </article>
-
-    <!-- Themes -->
-    <article class="card reveal" style="--d:.06s">
-      <div class="card-copy">
-        <h3>Six reading themes</h3>
-        <p>Switch and the new colour spreads from your finger like ink.</p>
-      </div>
-      <div class="theme-demo">
-        <div class="mini-page" data-theme-page data-theme="dusk">
-          <p class="mp-head">Chapter Two</p>
-          <p>The harbour lights came on one by one, each a small promise kept against the dark.</p>
-          <p>Mira counted them the way other children counted sheep.</p>
-        </div>
-        <div class="swatches" role="radiogroup" aria-label="Reading theme">
-          <button role="radio" aria-checked="false" data-theme="paper" aria-label="Paper"></button>
-          <button role="radio" aria-checked="false" data-theme="sepia" aria-label="Sepia"></button>
-          <button role="radio" aria-checked="false" data-theme="sage" aria-label="Sage"></button>
-          <button role="radio" aria-checked="false" data-theme="rose" aria-label="Rose"></button>
-          <button role="radio" aria-checked="true" data-theme="dusk" aria-label="Dusk"></button>
-          <button role="radio" aria-checked="false" data-theme="night" aria-label="Night"></button>
-        </div>
-      </div>
-    </article>
-
-    <!-- Bookmarks -->
-    <article class="card reveal" style="--d:.12s">
-      <div class="card-copy">
-        <h3>Ribbon bookmarks</h3>
-        <p>Tap the corner and a silk ribbon drops in with a little bounce. Name it, colour it, find it later.</p>
-      </div>
-      <div class="ribbon-demo">
-        <div class="mini-page light" data-ribbon-page>
-          <svg class="ribbon" viewBox="0 0 28 64" aria-hidden="true"><path d="M0 0h28v64l-14-10L0 64z"/><path class="ribbon-sheen" d="M3 0h4v56l-4 3z"/></svg>
-          <p class="mp-head">Chapter Five</p>
-          <p>She folded the map along its old creases and tucked it inside her coat, close to her heart.</p>
-        </div>
-        <div class="ribbon-tools">
-          <button class="btn btn-sm btn-ghost" data-ribbon-drop>Drop ribbon</button>
-          <div class="ribbon-colors" role="radiogroup" aria-label="Ribbon colour"></div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Highlights + read aloud -->
-    <article class="card wide reveal" style="--d:.06s">
-      <div class="card-copy">
-        <h3>Highlights and read aloud</h3>
-        <p>Select a line and the ink sweeps in. Press play and Lectio reads to you, lighting each sentence and turning the page for you.</p>
-      </div>
-      <div class="aloud-demo">
-        <div class="aloud-pill"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>Reading aloud</div>
-        <p class="aloud" data-aloud>The keeper climbed the hundred stairs at dusk. Below, the sea worked at the rocks the way it always had, patient and unhurried. <mark class="hl">He lit the great lamp and the whole coast seemed to exhale.</mark> Somewhere out there, a boat turned for home.</p>
-      </div>
-    </article>
-
-    <!-- Discover -->
-    <article class="card reveal" style="--d:.12s">
-      <div class="card-copy">
-        <h3>Discover free classics</h3>
-        <p>Browse thousands of public-domain books by mood, length and genre, and download them in one tap.</p>
-      </div>
-      <div class="discover-demo" aria-hidden="true">
-        <div class="chips-row"><span class="chip on">For you</span><span class="chip">Under 100 pages</span><span class="chip">Adventure</span><span class="chip">Ideas</span></div>
-        <div class="marquee"><div class="track" data-marquee="a"></div></div>
-        <div class="marquee rev"><div class="track" data-marquee="b"></div></div>
-      </div>
-    </article>
+<!-- V. THE CATALOGUE: a library index-card quiz -->
+<section class="chapter catalogue" id="catalogue" data-chapter="V · The catalogue">
+  <div class="ch-head">
+    <span class="numeral" aria-hidden="true">V</span>
+    <p class="ch-kicker">Chapter five</p>
+    <h2 class="ch-title" data-letters>The catalogue</h2>
+    <p class="ch-sub">Not sure what to read? Lectio asks three questions and finds a book for tonight. Try it.</p>
+  </div>
+  <div class="drawer" data-quiz>
+    <div class="drawer-slot"></div>
+    <div class="drawer-front" aria-hidden="true"><span class="drawer-label">READ · NEXT</span><span class="drawer-pull"></span></div>
   </div>
 </section>
 
-<!-- INSIGHTS -->
-<section class="section insights" id="insights">
-  <div class="split-layout">
-    <div class="section-head left">
-      <p class="kicker reveal">Insights</p>
-      <h2 class="h2 reveal">Big books, in five-minute cards.</h2>
-      <p class="sub reveal">Takeaways from famous books, written fresh as short flashcards. Flip one over, swipe it away, and keep the ones that stick.</p>
-      <div class="deck-controls reveal">
-        <button class="btn btn-ghost" data-deck="flip">Flip card</button>
-        <button class="btn btn-primary magnetic" data-deck="next">Next card
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></svg>
-        </button>
-      </div>
-      <p class="deck-count reveal" aria-live="polite"><span data-deck-index>1</span> / <span data-deck-total>5</span></p>
+<!-- VI. TAKE IT HOME: download stamps on a checkout card -->
+<section class="chapter home" id="take-it-home" data-chapter="VI · Take it home">
+  <div class="home-grid">
+    <div class="ch-head left">
+      <span class="numeral" aria-hidden="true">VI</span>
+      <p class="ch-kicker">Chapter six</p>
+      <h2 class="ch-title" data-letters>Take it home</h2>
+      <p class="ch-sub">A native app for your phone and your desk, quick to open and light on battery. No account, no ads, no tracking. Your books stay on your device.</p>
+      <p class="ch-sub small" data-version-line>Free for Android and Windows.</p>
     </div>
-    <div class="deck reveal" data-deck-stage aria-label="Insights flashcards"></div>
-  </div>
-</section>
-
-<!-- QUIZ -->
-<section class="section quiz" id="quiz">
-  <div class="section-head">
-    <p class="kicker reveal">What should I read next?</p>
-    <h2 class="h2 reveal">Three questions. One good book.</h2>
-    <p class="sub reveal">Lectio's quiz asks what you're in the mood for and suggests a book to start tonight. Try a tiny version here.</p>
-  </div>
-  <div class="quiz-card reveal" data-quiz>
-    <div class="quiz-progress" aria-hidden="true"><i></i></div>
-    <div class="quiz-body" aria-live="polite"></div>
-  </div>
-</section>
-
-<!-- PLATFORMS -->
-<section class="section platforms">
-  <div class="section-head">
-    <p class="kicker reveal">Windows and Android</p>
-    <h2 class="h2 reveal">At home on your desk and in your pocket.</h2>
-    <p class="sub reveal">A native app on both, light on battery and quick to open. Your books stay on your device.</p>
-  </div>
-  <div class="devices reveal" aria-hidden="true">
-    <div class="laptop">
-      <div class="screen">
-        <div class="ui-desk">
-          <div class="ui-rail"><i class="on"></i><i></i><i></i><i></i></div>
-          <div class="ui-main">
-            <div class="ui-title"></div>
-            <div class="ui-hero"><div class="cover c-violet"></div><div class="ui-lines"><i></i><i></i><i class="short"></i></div></div>
-            <div class="ui-grid"><div class="cover c-teal"></div><div class="cover c-coral"></div><div class="cover c-sky"></div><div class="cover c-moss"></div><div class="cover c-rose"></div></div>
-          </div>
-        </div>
+    <div class="checkout" data-checkout>
+      <div class="co-head"><span>LECTIO LENDING LIBRARY</span><span>No. 0001</span></div>
+      <div class="co-row co-cols" aria-hidden="true"><span>Format</span><span>Needs</span><span>Stamp</span></div>
+      <div class="co-row" data-row="android">
+        <span class="co-what"><b>Android</b><small data-dl-meta>APK</small></span>
+        <span class="co-needs">Android 7.0 or newer</span>
+        <a class="stamp" href="https://github.com/Raidor2050/lectio-releases/releases/latest" data-dl="android" rel="noopener" aria-label="Download for Android">
+          <span>Download</span><small>for Android</small>
+        </a>
       </div>
-      <div class="base"></div>
-    </div>
-    <div class="phone">
-      <div class="screen">
-        <div class="ui-page">
-          <p class="ui-rh">The Lamplighter</p>
-          <i></i><i></i><i></i><i class="short"></i><i></i><i></i><i class="short"></i><i></i><i></i>
-          <svg class="ribbon sm" viewBox="0 0 28 64"><path d="M0 0h28v64l-14-10L0 64z"/></svg>
-        </div>
+      <div class="co-row" data-row="windows">
+        <span class="co-what"><b>Windows</b><small data-dl-meta>Installer</small></span>
+        <span class="co-needs">Windows 10 or 11</span>
+        <a class="stamp" href="https://github.com/Raidor2050/lectio-releases/releases/latest" data-dl="windows" rel="noopener" aria-label="Download for Windows">
+          <span>Download</span><small>for Windows</small>
+        </a>
       </div>
+      <div class="co-row co-blank" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="co-foot"><a href="https://github.com/Raidor2050/lectio-releases/releases" rel="noopener">All releases and release notes</a></p>
     </div>
   </div>
-  <ul class="pillars">
-    <li class="reveal"><b>Fast</b><span>Opens to your page instantly. Turns start on the first frame of a drag.</span></li>
-    <li class="reveal" style="--d:.08s"><b>Private</b><span>No account, no ads, no tracking. Your library lives on your device.</span></li>
-    <li class="reveal" style="--d:.16s"><b>Gentle</b><span>Follows your system's reduce-motion setting, with haptics on Android.</span></li>
-  </ul>
-</section>
 
-<!-- DOWNLOAD -->
-<section class="section download" id="download">
-  <div class="aurora small" aria-hidden="true"><i></i><i></i></div>
-  <div class="section-head">
-    <img class="dl-icon reveal" src="assets/img/icon.svg" alt="" width="88" height="88">
-    <h2 class="h2 reveal">Start reading with Lectio.</h2>
-    <p class="sub reveal" data-version-line>Free for Android and Windows.</p>
-  </div>
-  <div class="dl-grid reveal">
-    <a class="dl magnetic" href="https://github.com/Raidor2050/lectio-releases/releases/latest" data-dl="android" rel="noopener">
-      <svg class="dl-os" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.5h10v6.2a1.3 1.3 0 0 1-1.3 1.3H8.3A1.3 1.3 0 0 1 7 16.7zM7 9.5a5 5 0 0 1 10 0zM9.6 7.2h.01M14.4 7.2h.01M8.3 5 7.4 3.6M15.7 5l.9-1.4M4.8 11v4M19.2 11v4M9.8 18v2.2M14.2 18v2.2"/></svg>
-      <span class="dl-text"><b>Download for Android</b><small data-dl-meta>APK · Android 7.0 or newer</small></span>
-      <svg class="dl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-    </a>
-    <a class="dl magnetic" href="https://github.com/Raidor2050/lectio-releases/releases/latest" data-dl="windows" rel="noopener">
-      <svg class="dl-os" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6l6.6-.9v6.6H4zM12 4.5l8-1.1v7.9h-8zM4 12.7h6.6v6.6L4 18.4zM12 12.7h8v7.9l-8-1.1z"/></svg>
-      <span class="dl-text"><b>Download for Windows</b><small data-dl-meta>Installer · Windows 10 and 11</small></span>
-      <svg class="dl-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-    </a>
-  </div>
-  <p class="dl-note reveal"><a href="https://github.com/Raidor2050/lectio-releases/releases" rel="noopener">All releases and release notes</a></p>
-
-  <div class="faq">
-    <details class="reveal">
-      <summary>How do I install the Android app?</summary>
-      <div><p>Download the APK and open it. Android asks once to allow installs from your browser or files app; allow it, then tap Install. Lectio checks for new versions and offers each update in the app.</p></div>
+  <div class="footnotes">
+    <p class="fn-title">Notes</p>
+    <details>
+      <summary><sup>1</sup> How do I install the Android app?</summary>
+      <p>Download the APK and open it. Android asks once to allow installs from your browser or files app; allow it, then tap Install. Lectio checks for new versions and offers each update in the app.</p>
     </details>
-    <details class="reveal" style="--d:.05s">
-      <summary>Windows says it protected my PC. Is that normal?</summary>
-      <div><p>New apps without a long download history can show a SmartScreen notice. Choose More info, then Run anyway. After that, Lectio updates itself from inside the app.</p></div>
+    <details>
+      <summary><sup>2</sup> Windows says it protected my PC. Is that normal?</summary>
+      <p>New apps without a long download history can show a SmartScreen notice. Choose More info, then Run anyway. After that, Lectio updates itself from inside the app.</p>
     </details>
-    <details class="reveal" style="--d:.1s">
-      <summary>Which books can I read?</summary>
-      <div><p>Any DRM-free EPUB you own, plus the free public-domain classics in Discover. Books you add are stored on your device, not on a server.</p></div>
+    <details>
+      <summary><sup>3</sup> Which books can I read?</summary>
+      <p>Any DRM-free EPUB you own, plus thousands of free public-domain classics in Discover. Books you add are stored on your device, not on a server.</p>
     </details>
   </div>
 </section>
 
 </main>
 
-<footer class="foot">
-  <a class="brand" href="#top"><img src="assets/img/icon.svg" alt="" width="22" height="22"><span>Lectio</span></a>
-  <p>Made for slow evenings and fast pages.</p>
-  <p class="small">Sample text and book covers on this page are original. Classic titles shown are in the public domain.</p>
+<footer class="colophon">
+  <p class="fn-title">Colophon</p>
+  <p>This page is set in Fraunces, Literata, Figtree and Courier Prime, and lit by a single lamp. The sample story and book covers are original; the classic titles shown are in the public domain.</p>
+  <p class="end">the end</p>
 </footer>
 
 <script src="assets/js/curl.js" defer></script>
