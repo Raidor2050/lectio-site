@@ -68,7 +68,7 @@ body.past-cover .top>*{opacity:1;transform:none}
 .pill:hover{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 
 /* bookmark ribbon: progress + contents */
-.rnav{position:fixed;right:30px;top:0;height:72vh;width:2px;z-index:45}
+.rnav{position:fixed;right:30px;top:72px;height:calc(76vh - 72px);width:2px;z-index:45}
 .rnav-track{position:absolute;inset:0;background:var(--stroke)}
 .rnav-fill{position:absolute;left:-5px;top:0;width:12px;height:calc(var(--p,0)*100% + 16px);
   background:linear-gradient(90deg,#b83f36,#ff7a70 45%,#c4473d);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 7px),0 100%)}
@@ -83,7 +83,7 @@ body.past-cover .top>*{opacity:1;transform:none}
 .rnav-list a:hover span,.rnav-list a:focus-visible span{opacity:1;transform:none}
 .rnav-list li.on b{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 @media (max-width:900px){
-  .rnav{right:0;height:100vh;width:3px}
+  .rnav{right:0;top:0;height:100vh;width:3px}
   .rnav-track{background:transparent}
   .rnav-fill{left:-2px;width:5px;clip-path:none}
   .rnav-list{display:none}
