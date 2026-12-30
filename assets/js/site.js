@@ -216,10 +216,31 @@
     addEventListener('pointerup', () => { holding = false; });
   }
 
-  if (scrollY > innerHeight * .5 || reduce) openBook(true);
-  else {
-    setTimeout(() => openBook(), 1500);
-    addEventListener('scroll', function first() { if (scrollY > 20) { removeEventListener('scroll', first); openBook(); } }, { passive: true });
+  /* ---------- the intro: the site opens like a book, then dives into the first page ---------- */
+  const intro = $('[data-intro]'), skip = $('[data-intro-skip]');
+  const playIntro = !!intro && !reduce && scrollY < innerHeight * .5 && !location.hash;
+  if (!playIntro) {
+    intro && intro.remove(); skip && skip.remove();
+    openBook(true);
+  } else {
+    const html = document.documentElement;
+    html.classList.add('intro-on');
+    let ended = false;
+    const end = () => {
+      if (ended) return;
+      ended = true;
+      intro.classList.add('done'); skip.classList.add('done');
+      html.classList.remove('intro-on');
+      openBook(true);
+      removeEventListener('keydown', onKey);
+      setTimeout(() => { intro.remove(); skip.remove(); }, 650);
+    };
+    const onKey = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); end(); } };
+    addEventListener('keydown', onKey);
+    skip.addEventListener('click', end);
+    intro.addEventListener('click', end);
+    setTimeout(end, 3050);
+    skip.focus({ preventScroll: true });
   }
 
   /* ---------- covers ---------- */
@@ -235,6 +256,22 @@
   track.innerHTML = BOOKS.map((b, i) => `<div class="sb${i === 2 ? ' reading' : ''}">${cover(b[0], b[2], b[3])}${i === 2 ? '<span class="ring" style="--p:62"></span>' : ''}<span class="sb-cap"><b>${b[0]}</b><span>${i === 2 ? 'Continue reading · 62%' : b[1]}</span></span></div>`).join('')
     + `<div class="sb add"><span class="cover"><span class="plus" aria-hidden="true">+</span></span><span class="sb-cap"><b>Your own books</b><span>Add any EPUB</span></span></div>`;
   const sbs = $$('.sb', track);
+
+  /* ---------- chapter entrances ---------- */
+  $$('.contents li').forEach((li, k) => li.style.setProperty('--k', k));
+  sbs.forEach((b, k) => b.style.setProperty('--k', Math.min(k, 9)));
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    e.target.classList.add('seen');
+    if (e.target.matches('[data-hand]')) {
+      const cs = $$('.ic', e.target);
+      cs.forEach((c, k) => c.style.setProperty('--dd', (k * .09) + 's'));
+      setTimeout(() => cs.forEach(c => c.style.removeProperty('--dd')), 1300);
+    }
+  }), { threshold: .06, rootMargin: '0px 0px -10% 0px' });
+  $$('.chapter, .shelf-scene, .ink-page, .hand, .drawer, .footnotes').forEach(el => seen.observe(el));
+  const pars = reduce ? [] : $$('[data-par]');
 
   /* ---------- scroll: ribbon, folio, parallax, shelf ---------- */
   const rnav = $('.rnav'), rlis = $$('.rnav-list li'), folio = $('[data-folio]');
@@ -271,6 +308,11 @@
       else inkEl.classList.remove("flood");
     }
     lightWords();
+    pars.forEach(el => {
+      const r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      el.style.setProperty('--py', ((r.top + r.height / 2 - vh / 2) * -el.dataset.par).toFixed(1) + 'px');
+    });
     numerals.forEach(n => {
       const r = n.parentElement.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200) return;
@@ -325,6 +367,7 @@
   };
   sw.innerHTML = Object.entries(TH).map(([k, t]) => `<button role="radio" aria-checked="${k === theme}" aria-label="${t.n}" data-t="${k}" style="--sw:${t.pg};--swi:${t.pgi}">Aa</button>`).join('');
   rc.innerHTML = Object.entries(RIB).map(([k, c]) => `<button role="radio" aria-checked="${k === ribCol}" aria-label="${k}" data-c="${k}" style="--c:${c[0]}"></button>`).join('');
+  $$('button', sw).concat($$('button', rc)).forEach((x, k) => x.style.setProperty('--k', k));
   sw.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.dataset.t === theme) return;
     theme = b.dataset.t; const t = TH[theme];

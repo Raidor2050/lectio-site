@@ -437,3 +437,68 @@ html:not(.js) .verso-in>*{opacity:1;transform:none}
 .cb-scroll .cb-sp:first-child .pg-rh{display:block}
 .cb-scroll .pg-folio{display:none}
 .cb-scroll .pg-body p{margin:0 0 .8em}
+
+/* ---------- intro: the site opens like a book ---------- */
+html.intro-on,html.intro-on body{overflow:hidden}
+.intro{position:fixed;inset:0;z-index:95;background:#0a090d;display:grid;place-items:center;perspective:1500px;overflow:hidden;transition:opacity .55s var(--e-std)}
+.intro.done{opacity:0;pointer-events:none}
+.intro-lamp{position:absolute;inset:0;background:radial-gradient(55% 48% at 50% 46%,rgba(255,179,92,.26),rgba(255,140,90,.06) 55%,transparent 75%);opacity:0;animation:lampon 1.3s linear .15s forwards}
+@keyframes lampon{0%{opacity:0}9%{opacity:.75}13%{opacity:.1}21%{opacity:.9}25%{opacity:.35}38%,100%{opacity:1}}
+.ib{--pw:min(280px,44vw,calc(58vh/1.5));position:relative;width:calc(var(--pw)*2);height:calc(var(--pw)*1.5);transform-style:preserve-3d;animation:bookflow 3.4s cubic-bezier(.45,0,.25,1) both}
+@keyframes bookflow{
+  0%{opacity:0;transform:translateX(calc(var(--pw)*-.5)) translateY(60px) scale(.72) rotateX(32deg) rotateY(-28deg)}
+  16%{opacity:1;transform:translateX(calc(var(--pw)*-.5)) translateY(0) scale(1) rotateX(20deg) rotateY(-16deg)}
+  24%{transform:translateX(calc(var(--pw)*-.5)) translateY(0) scale(1) rotateX(19deg) rotateY(-14deg)}
+  48%{transform:translateX(0) translateY(0) scale(1) rotateX(14deg) rotateY(-4deg)}
+  78%{opacity:1;transform:translateX(0) translateY(0) scale(1.04) rotateX(10deg) rotateY(0)}
+  100%{opacity:1;transform:translateX(calc(var(--pw)*-1.7)) translateY(0) scale(3.4) rotateX(0) rotateY(0)}}
+.ib-back,.ib-block,.ib-leaf,.ib-cover{position:absolute;top:0;left:var(--pw);width:var(--pw);height:100%;transform-origin:0 50%;transform-style:preserve-3d}
+.ib-back{border-radius:3px 10px 10px 3px;transform:translateZ(-8px);background:linear-gradient(140deg,#2c40a3,#1b2669 55%,#111845);box-shadow:0 50px 80px -20px rgba(0,0,0,.85)}
+.ib-block{border-radius:2px 7px 7px 2px;transform:translateZ(-4px) scale(.985);background:#f2ead9;
+  box-shadow:1px 1px 0 #e2d8c4,2px 2px 0 #d1c5ad,3px 3px 0 #e2d8c4,4px 4px 0 #c9bca2,5px 5px 0 #ddd2bc}
+.ib-block::before,.ib-leaf i::before{content:"";position:absolute;inset:13% 12% 12% 14%;
+  background:repeating-linear-gradient(transparent 0 calc(var(--pw)*.052),rgba(70,58,45,.16) calc(var(--pw)*.052) calc(var(--pw)*.052 + 2px))}
+.ib-leaf{transform:translateZ(calc(var(--i)*-.4px));animation:riffle .62s cubic-bezier(.45,.05,.3,1) calc(1.45s + var(--i)*.1s) both}
+@keyframes riffle{from{transform:rotateY(0) translateZ(calc(var(--i)*-.4px))}to{transform:rotateY(calc(-179deg + var(--i)*.5deg)) translateZ(calc(var(--i)*-.4px))}}
+.ib-leaf i{position:absolute;inset:0;background:#f6f1e7;border-radius:2px 7px 7px 2px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ib-leaf i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 35%)}
+.ib-leaf .b{transform:rotateY(180deg)}
+.ib-cover{transform:translateZ(2px);animation:coveropen 1.05s cubic-bezier(.6,0,.2,1) .75s both}
+@keyframes coveropen{from{transform:rotateY(0) translateZ(2px)}to{transform:rotateY(-178deg) translateZ(2px)}}
+.ib-cover .lid-front{box-shadow:inset 7px 0 10px -2px rgba(0,0,0,.45),0 30px 50px -14px rgba(0,0,0,.7)}
+.intro-line{position:absolute;left:0;right:0;bottom:12vh;margin:0;text-align:center;font:italic 400 17px/1 var(--display);color:var(--ink-soft);opacity:0;animation:introline 2.8s ease .3s forwards}
+@keyframes introline{0%{opacity:0;transform:translateY(8px)}20%,70%{opacity:1;transform:none}100%{opacity:0}}
+.intro-skip{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:96;font:600 14px/1 var(--ui);color:var(--ink);padding:12px 18px;border-radius:999px;
+  background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--stroke-2);transition:opacity .4s,background .2s}
+.intro-skip:hover{background:rgba(255,255,255,.14)}
+.intro-skip.done{opacity:0;pointer-events:none}
+html:not(.js) .intro,html:not(.js) .intro-skip{display:none}
+
+/* ---------- each chapter's entrance ---------- */
+.turn-demo{perspective:1300px}
+.js .turn-demo .cb{transform:rotateY(-80deg) translateX(-30px);opacity:0;transform-origin:0 50%;transition:transform 1.3s var(--e-emph) .25s,opacity .6s .25s}
+.js .chapter.turn.seen .turn-demo .cb{transform:none;opacity:1}
+.js .contents li{opacity:0;transform:translateX(-18px);transition:opacity .6s var(--e-enter),transform .8s var(--e-enter);transition-delay:calc(.35s + var(--k,0)*.1s)}
+.js .contents button i{transform:translateY(-6px) scaleX(0);transform-origin:0 50%;transition:transform 1s var(--e-enter);transition-delay:calc(.55s + var(--k,0)*.1s)}
+.js .chapter.turn.seen .contents li{opacity:1;transform:none}
+.js .chapter.turn.seen .contents button i{transform:translateY(-6px) scaleX(1)}
+.js .sb{translate:0 -110px;opacity:0;transition:translate 1s var(--e-over),opacity .5s;transition-delay:calc(var(--k,0)*55ms)}
+.js .shelf-scene.seen .sb{translate:0 0;opacity:1}
+.js .shelf-line{transform:scaleX(0);transform-origin:0 50%;transition:transform 1.4s var(--e-enter)}
+.js .shelf-scene.seen .shelf-line{transform:none}
+.js .ink-page .swatches button,.js .ink-page .ribbon-colors button{scale:.3;opacity:0;transition:scale .55s var(--e-over),opacity .35s,transform .35s var(--e-over),box-shadow .25s;transition-delay:calc(.5s + var(--k,0)*60ms)}
+.js .ink-page.seen .swatches button,.js .ink-page.seen .ribbon-colors button{scale:1;opacity:1}
+.js .hand:not(.seen) .ic{transform:translateY(150px) rotate(0) scale(.92);opacity:0}
+.ic{transition:transform .65s var(--e-emph),filter .4s,opacity .5s;transition-delay:var(--dd,0s)}
+.js .drawer-front{transform:translateY(40px) scaleX(.92);opacity:0;transition:transform 1s var(--e-over),opacity .6s}
+.js .drawer.seen .drawer-front{transform:none;opacity:1}
+.js .checkout.rv{transform:translateX(100px) translateY(30px) rotate(10deg);transition:opacity .9s var(--e-enter),transform 1.2s var(--e-over)}
+.js .checkout.rv.in{transform:rotate(1.4deg)}
+.js .footnotes{border-top-color:transparent;background:linear-gradient(var(--stroke-2),var(--stroke-2)) no-repeat 0 0/0 1px;transition:background-size 1.4s var(--e-enter)}
+.js .footnotes.seen{background-size:100% 1px}
+[data-par]{translate:0 var(--py,0px)}
+@media (prefers-reduced-motion:reduce){
+  .intro,.intro-skip{display:none}
+  .js .turn-demo .cb,.js .contents li,.js .sb,.js .ink-page .swatches button,.js .ink-page .ribbon-colors button,.js .hand .ic,.js .drawer-front,.js .checkout.rv{opacity:1}
+  .js .sb{translate:none}
+}

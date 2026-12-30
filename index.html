@@ -26,6 +26,29 @@
 <canvas class="dust" aria-hidden="true"></canvas>
 <div class="lamp" aria-hidden="true"></div>
 
+<!-- INTRO: the site opens like a book -->
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro-lamp"></div>
+  <div class="ib">
+    <div class="ib-back"></div>
+    <div class="ib-block"></div>
+    <div class="ib-leaf" style="--i:0"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:1"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:2"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:3"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:4"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:5"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:6"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-leaf" style="--i:7"><i class="f"></i><i class="b"></i></div>
+    <div class="ib-cover">
+      <span class="lid-front"><span class="lid-rule"></span><span class="foil">Lectio</span><span class="lid-sub">a reader that moves like paper</span><span class="lid-orn"></span></span>
+      <span class="lid-back"></span>
+    </div>
+  </div>
+  <p class="intro-line">Opening your library</p>
+</div>
+<button class="intro-skip" data-intro-skip>Skip intro</button>
+
 <!-- top: wordmark and one action -->
 <header class="top" id="topbar">
   <a class="mark" href="#top" aria-label="Lectio, back to the cover"><img src="assets/img/icon.svg" alt="" width="26" height="26"><span>Lectio</span></a>
@@ -106,7 +129,7 @@
         <li><button role="tab" aria-selected="false" data-mode="scroll"><span>Scroll</span><i></i><em>one long column</em></button></li>
       </ol>
     </div>
-    <figure class="turn-demo">
+    <figure class="turn-demo" data-par="0.06">
       <div class="curlbook small" id="modeBook" tabindex="0" role="group" aria-roledescription="interactive book" aria-label="Page-turn demo. Drag, tap the edges or use the arrow keys."></div>
       <figcaption class="turn-controls">
         <button class="ib" data-turn="prev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -166,7 +189,7 @@
     <h2 class="ch-title" data-letters>Insights</h2>
     <p class="ch-sub">Takeaways from famous books, written fresh as five-minute flashcards. Pick a card from the hand and turn it over.</p>
   </div>
-  <div class="hand" data-hand role="group" aria-label="Insights flashcards"></div>
+  <div class="hand" data-par="0.04" data-hand role="group" aria-label="Insights flashcards"></div>
   <p class="hand-tip" aria-live="polite" data-hand-tip>Pick a card</p>
 </section>
 
@@ -178,7 +201,7 @@
     <h2 class="ch-title" data-letters>The catalogue</h2>
     <p class="ch-sub">Not sure what to read? Lectio asks three questions and finds a book for tonight. Try it.</p>
   </div>
-  <div class="drawer" data-quiz>
+  <div class="drawer" data-par="0.05" data-quiz>
     <div class="drawer-slot"></div>
     <div class="drawer-front" aria-hidden="true"><span class="drawer-label">READ · NEXT</span><span class="drawer-pull"></span></div>
   </div>
@@ -194,7 +217,7 @@
       <p class="ch-sub">A native app for your phone and your desk, quick to open and light on battery. No account, no ads, no tracking. Your books stay on your device.</p>
       <p class="ch-sub small" data-version-line>Free for Android and Windows.</p>
     </div>
-    <div class="checkout" data-checkout>
+    <div class="checkout" data-par="0.06" data-checkout>
       <div class="co-head"><span>LECTIO LENDING LIBRARY</span><span>No. 0001</span></div>
       <div class="co-row co-cols" aria-hidden="true"><span>Format</span><span>Needs</span><span>Stamp</span></div>
       <div class="co-row" data-row="android">
