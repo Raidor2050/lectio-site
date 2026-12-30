@@ -102,7 +102,7 @@
     layout() {
       this.W = this.stage.clientWidth || 300;
       this.H = this.stage.clientHeight || 450;
-      this.el.style.setProperty('--fs', (this.W / 22).toFixed(2) + 'px');
+      this.el.style.setProperty('--fs', (this.W / 23).toFixed(2) + 'px');
     }
 
     fill() {

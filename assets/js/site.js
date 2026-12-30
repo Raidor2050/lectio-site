@@ -184,6 +184,7 @@
     const r = tp.getBoundingClientRect(), br = b.getBoundingClientRect();
     const x = (e.clientX || br.left + br.width / 2) - r.left, y = (e.clientY || br.top) - r.top;
     const rad = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
+    $$('.ink', tp).forEach(x => x.remove());
     const ink = tp.cloneNode(true);
     ink.removeAttribute('data-theme-page'); ink.dataset.theme = th; ink.classList.add('ink'); ink.setAttribute('aria-hidden', 'true');
     ink.style.cssText = 'position:absolute;inset:0;margin:0;box-shadow:none';
@@ -236,7 +237,7 @@
   if (al) {
     const parts = [];
     al.childNodes.forEach(n => {
-      if (n.nodeType === 3) n.textContent.split(/(?<=[.!?])\s+/).filter(s => s.trim()).forEach(s => parts.push(`<span class="s">${s.trim()}</span>`));
+      if (n.nodeType === 3) (n.textContent.match(/[^.!?]+[.!?]+/g) || []).forEach(s => parts.push(`<span class="s">${s.trim()}</span>`));
       else parts.push(`<span class="s">${n.outerHTML}</span>`);
     });
     al.innerHTML = parts.join(' ');
@@ -267,7 +268,7 @@
       el.innerHTML = `<div class="face front"><small>Insight ${(i % total) + 1} of ${total}</small><h4>${c.t}</h4><span class="by">${c.a}</span>
         <span class="tap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"/></svg>Tap to flip</span></div>
         <div class="face back"><small>Key takeaway</small><h5>${c.k}</h5><p>${c.p}</p><span class="keep">${c.t} \u00b7 ${c.a}</span></div>`;
-      el.addEventListener('click', () => flip(el));
+      el.addEventListener('click', () => { if (!el.dataset.gone) flip(el); });
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(el); } else if (e.key === 'ArrowRight') next(); });
       return el;
     };
@@ -284,8 +285,11 @@
     const next = () => {
       if (busy) return; busy = true;
       const cur = $('.fc', stage);
+      const was = cur.classList.contains('flipped');
+      cur.dataset.gone = '1';
+      cur.classList.remove('flipped');
       cur.style.transition = 'transform .6s cubic-bezier(.3,0,.8,.15), opacity .5s';
-      cur.style.transform = `translate3d(120%,-30px,0) rotate(18deg)${cur.classList.contains('flipped') ? ' rotateY(180deg)' : ''}`;
+      cur.style.transform = `translate3d(120%,-30px,0) rotate(18deg)${was ? ' rotateY(180deg)' : ''}`;
       cur.style.opacity = 0;
       setTimeout(() => {
         cur.remove(); top++;

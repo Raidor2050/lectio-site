@@ -106,6 +106,7 @@ main,.foot,.nav{position:relative;z-index:1}
 @keyframes drift1{to{transform:translate(10vw,6vw) scale(1.15)}}
 @keyframes drift2{to{transform:translate(-8vw,10vw) scale(.9)}}
 @keyframes drift3{to{transform:translate(-12vw,-8vw) scale(1.2)}}
+.hero>.aurora{inset:0 auto 0 50%;width:100vw;transform:translateX(-50%)}
 .aurora.small i:nth-child(1){width:40vw;height:40vw;left:10vw;top:0}
 .aurora.small i:nth-child(2){width:34vw;height:34vw;right:6vw;top:10vw}
 
@@ -268,9 +269,9 @@ main,.foot,.nav{position:relative;z-index:1}
 .chip{flex:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--stroke);color:var(--ink-soft)}
 .chip.on{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,179,92,.35)}
 .marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.marquee .track{display:flex;gap:12px;width:max-content;animation:marq 38s linear infinite}
+.marquee .track{display:flex;width:max-content;animation:marq 38s linear infinite}
 .marquee.rev .track{animation-direction:reverse;animation-duration:46s}
-.marquee .cover{width:70px;flex:none}
+.marquee .cover{width:70px;flex:none;margin-right:12px}
 .marquee .cover span{font-size:9.5px}
 @keyframes marq{to{transform:translateX(-50%)}}
 .paused .marquee .track,.paused .wave i,.paused.aurora i{animation-play-state:paused}
@@ -279,7 +280,7 @@ main,.foot,.nav{position:relative;z-index:1}
 .split-layout{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:center}
 .deck-controls{display:flex;gap:12px;flex-wrap:wrap}
 .deck-count{margin:18px 0 0;color:var(--ink-faint);font-size:14px;font-variant-numeric:tabular-nums}
-.deck{position:relative;height:440px;perspective:1400px}
+.deck{position:relative;height:440px;perspective:1400px;touch-action:pan-y}
 .fc{position:absolute;left:50%;top:50%;width:min(330px,80vw);height:400px;margin:-200px 0 0 calc(min(330px,80vw)/-2);transform-style:preserve-3d;
   transition:transform .8s var(--e-emph),opacity .6s;cursor:pointer;outline:none}
 .fc:focus-visible .face{box-shadow:0 0 0 2px var(--focus)}
@@ -313,7 +314,7 @@ main,.foot,.nav{position:relative;z-index:1}
 .q-step h3{font:600 clamp(24px,3vw,32px)/1.15 var(--display);margin:8px 0 24px;letter-spacing:-.02em}
 .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .q-opts button{text-align:left;padding:18px 20px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--stroke);transition:background .25s,box-shadow .25s,transform .35s var(--e-over);
-  display:flex;gap:14px;align-items:center;font-weight:500;opacity:0;animation:qin .5s var(--e-enter) both;animation-delay:calc(var(--i)*60ms + .1s)}
+  display:flex;gap:14px;align-items:center;font-weight:500;animation:qin .5s var(--e-enter) both;animation-delay:calc(var(--i)*60ms + .1s)}
 .q-opts button .em{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.06);flex:none}
 .q-opts button .em svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .q-opts button:hover{background:rgba(255,255,255,.07);transform:translateY(-2px)}
