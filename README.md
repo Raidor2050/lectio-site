@@ -1,0 +1,20 @@
+# Lectio website
+
+The landing page for [Lectio](https://raidor2050.github.io/lectio-site/), a fluid, animated ebook reader for Android and Windows.
+
+Plain HTML, CSS and JavaScript with no build step and no dependencies. GitHub Pages serves it straight from `main`.
+
+- `index.html`: the page
+- `assets/css/site.css`: styles ("Lamplight" design: dark, warm, amber accent)
+- `assets/js/curl.js`: the interactive book with curl, slide, flip and scroll page turns
+- `assets/js/site.js`: reveals, ambience, demos (themes, ribbon, read aloud, Insights, quiz) and download buttons
+
+## Downloads
+
+The download buttons read the latest release of `Raidor2050/lectio-releases` from the GitHub API and link straight to its `.apk` and Windows installer. If the API can't be reached they fall back to the releases page, so the buttons keep working as new versions land.
+
+## Run locally
+
+```
+npx http-server -p 8080 -c-1 .
+```
