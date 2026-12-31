@@ -8,7 +8,7 @@
 const p = new URLSearchParams(location.hash.slice(1));
 const W = +p.get('w') || 390, H = +p.get('h') || 844, S = +p.get('s') || .5;
 const ys = (p.get('y') || '0').split(',').map(Number);
-const src = '../index.html' + (p.get('skip') ? '#top' : '');
+const src = '../index.html?b=' + Date.now() + (p.get('skip') ? '#top' : '');
 const g = document.getElementById('g');
 ys.forEach(y => {
   const c = document.createElement('div'); c.className = 'cell';
