@@ -18,7 +18,7 @@
   });
 
   /* ---------- reveal on scroll ---------- */
-  $$('.prose > *, .turn-demo, .ch-sub, .hand-tip, .drawer, .checkout, .footnotes details, .footnotes .fn-title, .colophon p, .ink-text, .ink-note, .ink-tools, .ch-kicker')
+  $$('.prose > *, .perks li, .turn-demo, .ch-sub, .hand-tip, .drawer, .checkout, .footnotes details, .footnotes .fn-title, .colophon p, .ink-text, .ink-note, .ink-tools, .ch-kicker')
     .forEach((el, i) => el.classList.add('rv'));
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -530,6 +530,50 @@
     new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { ask(); o.disconnect(); } }), { threshold: .3 }).observe(quiz);
   }
 
+
+  /* ---------- phones: download bar, finger lamp, tilt ---------- */
+  const getbar = $('[data-getbar]'), homeSec = $('#take-it-home');
+  function getbarTick() {
+    if (!getbar) return;
+    const y = scrollY, vh = innerHeight;
+    const homeTop = homeSec.getBoundingClientRect().top;
+    document.body.classList.toggle('getbar-on', y > vh * .8 && homeTop > vh * .9);
+    document.body.classList.toggle('scrolled', y > 8);
+  }
+  addEventListener('scroll', getbarTick, { passive: true });
+  getbarTick();
+  if (getbar && !/Android/i.test(navigator.userAgent)) {
+    $('.getbar-text b', getbar).textContent = 'Lit for Android & Windows';
+    $('[data-getbar-meta]', getbar).textContent = 'Free · no ads · no account';
+  }
+
+  if (!reduce && !finePointer) {
+    const lamp = $('.lamp');
+    let hideT = 0;
+    addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; lamp.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; lamp.classList.add('touch'); clearTimeout(hideT); }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerType !== 'touch') return; lamp.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`; }, { passive: true });
+    addEventListener('pointerup', () => { hideT = setTimeout(() => lamp.classList.remove('touch'), 500); }, { passive: true });
+  }
+
+  /* Android: the open book leans as you tilt the phone */
+  if (!reduce && !finePointer && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    const recto = $('.recto');
+    let gx = 0, gy = 0, cx = 0, cy = 0, base = null, raf = 0, live = true;
+    new IntersectionObserver(es => es.forEach(e => { live = e.isIntersecting; })).observe(recto);
+    const tick = () => {
+      cx += (gx - cx) * .08; cy += (gy - cy) * .08;
+      recto.style.transform = `rotateY(${cx.toFixed(2)}deg) rotateX(${cy.toFixed(2)}deg)`;
+      raf = Math.abs(gx - cx) + Math.abs(gy - cy) > .02 ? requestAnimationFrame(tick) : 0;
+    };
+    addEventListener('deviceorientation', e => {
+      if (!live || e.gamma == null) return;
+      if (!base) base = { b: e.beta, g: e.gamma };
+      gx = clamp((e.gamma - base.g) * .35, -7, 7);
+      gy = clamp(-(e.beta - base.b) * .25, -6, 6);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }, { passive: true });
+  }
+
   /* ---------- VI. downloads ---------- */
   const ua = navigator.userAgent;
   const os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : null;
@@ -549,6 +593,12 @@
     if (win) { dlW.href = win.browser_download_url; $('[data-dl-meta]', dlW.closest('.co-row')).textContent = `${/\.msi$/i.test(win.name) ? 'MSI' : 'Installer'} · v${v} · ${fmt(win.size)}`; }
     $('[data-version]').textContent = `Version ${v} · free for Android and Windows`;
     $('[data-version-line]').textContent = `Version ${v} is out now, free for Android and Windows.`;
+    if (apk) {
+      const gl = $('[data-getbar-link]'), fa = $('[data-foot-dl="android"]');
+      if (fa) fa.href = apk.browser_download_url;
+      if (gl && os === 'android') { gl.href = apk.browser_download_url; $('[data-getbar-meta]').textContent = `Free · v${v} · ${fmt(apk.size)}`; }
+    }
+    if (win) { const fw = $('[data-foot-dl="windows"]'); if (fw) fw.href = win.browser_download_url; }
     if (os === 'android' && apk) primary.href = apk.browser_download_url;
     if (os === 'windows' && win) primary.href = win.browser_download_url;
   }
