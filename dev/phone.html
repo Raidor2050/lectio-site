@@ -18,5 +18,25 @@ ys.forEach(y => {
   const f = c.querySelector('iframe');
   f.onload = () => setTimeout(() => { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }, +p.get('wait') || 800);
 });
+if (p.get('m')) {
+  const out = document.createElement('pre'); out.id = 'out'; document.body.appendChild(out);
+  const f = g.querySelector('iframe');
+  f.addEventListener('load', () => setTimeout(() => {
+    const d = f.contentDocument, w = f.contentWindow, lines = ['iw=' + w.innerWidth + ' sw=' + d.documentElement.scrollWidth];
+    const desc = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '');
+    d.querySelectorAll('main *, .colophon *').forEach(e => {
+      if (e.closest('.shelf-track,.rnav,.aurora,.numeral')) return;
+      const r = e.getBoundingClientRect();
+      if (r.width && r.right > w.innerWidth + 1) {
+        const par = e.parentElement; const pr = par.getBoundingClientRect();
+        if (pr.right > w.innerWidth + 1 && !par.matches('main')) return;
+        lines.push(desc(e) + ' L=' + Math.round(r.left) + ' R=' + Math.round(r.right) + ' W=' + Math.round(r.width) + ' parentW=' + Math.round(pr.width));
+      }
+    });
+    const tg = d.querySelector('.turn-grid'); if (tg) { const cs = w.getComputedStyle(tg); lines.push('turn-grid cols=' + cs.gridTemplateColumns + ' w=' + tg.getBoundingClientRect().width); }
+    const ch = d.querySelector('#the-turn'); if (ch) lines.push('turn chapter w=' + ch.getBoundingClientRect().width);
+    out.textContent = lines.join('\n');
+  }, +p.get('wait') || 2500));
+}
 addEventListener('hashchange', () => location.reload());
 </script></body></html>
