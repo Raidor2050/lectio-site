@@ -7,7 +7,7 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const API = 'https://api.github.com/repos/Raidor2050/lectio-releases/releases/latest';
+  const API = 'https://api.github.com/repos/Raidor2050/lit-releases/releases/latest';
 
   /* ---------- chapter titles are set letter by letter ---------- */
   $$('[data-letters]').forEach(el => {
@@ -593,6 +593,8 @@
     if (win) { dlW.href = win.browser_download_url; $('[data-dl-meta]', dlW.closest('.co-row')).textContent = `${/\.msi$/i.test(win.name) ? 'MSI' : 'Installer'} · v${v} · ${fmt(win.size)}`; }
     $('[data-version]').textContent = `Version ${v} · free for Android and Windows`;
     $('[data-version-line]').textContent = `Version ${v} is out now, free for Android and Windows.`;
+    const rn = $('[data-relnote]');
+    if (rn && rel.body) { $('b', rn).textContent = `New in ${v}`; $('span', rn).textContent = rel.body; }
     if (apk) {
       const gl = $('[data-getbar-link]'), fa = $('[data-foot-dl="android"]');
       if (fa) fa.href = apk.browser_download_url;
@@ -603,14 +605,14 @@
     if (os === 'windows' && win) primary.href = win.browser_download_url;
   }
   try {
-    const c = JSON.parse(sessionStorage.getItem('lectio-rel') || 'null');
+    const c = JSON.parse(sessionStorage.getItem('lit-rel') || 'null');
     if (c && Date.now() - c.t < 6e5) apply(c.r);
     else fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
       .then(r => r.ok ? r.json() : null)
       .then(r => {
         if (!r) return;
-        const slim = { tag_name: r.tag_name, assets: (r.assets || []).map(a => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })) };
-        try { sessionStorage.setItem('lectio-rel', JSON.stringify({ t: Date.now(), r: slim })); } catch (_) {}
+        const slim = { tag_name: r.tag_name, body: String(r.body || '').split(/\r?\n\s*\r?\n/)[0].replace(/[#*_`>]/g, '').trim().slice(0, 240), assets: (r.assets || []).map(a => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })) };
+        try { sessionStorage.setItem('lit-rel', JSON.stringify({ t: Date.now(), r: slim })); } catch (_) {}
         apply(slim);
       })
       .catch(() => {});
