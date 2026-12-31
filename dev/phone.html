@@ -33,6 +33,7 @@ if (p.get('m')) {
         lines.push(desc(e) + ' L=' + Math.round(r.left) + ' R=' + Math.round(r.right) + ' W=' + Math.round(r.width) + ' parentW=' + Math.round(pr.width));
       }
     });
+    d.querySelectorAll('[data-dl],[data-foot-dl],[data-getbar-link]').forEach(a => lines.push('link ' + (a.dataset.dl || a.dataset.footDl || 'getbar') + ' ' + a.getAttribute('href')));
     const tg = d.querySelector('.turn-grid'); if (tg) { const cs = w.getComputedStyle(tg); lines.push('turn-grid cols=' + cs.gridTemplateColumns + ' w=' + tg.getBoundingClientRect().width); }
     const ch = d.querySelector('#the-turn'); if (ch) lines.push('turn chapter w=' + ch.getBoundingClientRect().width);
     out.textContent = lines.join('\n');

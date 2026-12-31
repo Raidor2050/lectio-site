@@ -615,3 +615,13 @@ body.scrolled .top::before{opacity:1}
 .foot-small span:last-child{max-width:52em}
 @media (max-width:640px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1 / -1}}
 @media (prefers-reduced-motion:reduce){.btn-ink::after,.btn-amber::after{animation:none}.getbar{transition:none}}
+
+/* keep everything inside the phone's width */
+main{overflow-x:clip}
+.ink-note-t{flex:1;min-width:0}
+.home-grid{min-width:0}
+@media (max-width:860px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .js .checkout.rv{transform:translateY(46px) rotate(4deg) scale(.96)}
+  .js .checkout.rv.in{transform:rotate(1.4deg)}
+}
