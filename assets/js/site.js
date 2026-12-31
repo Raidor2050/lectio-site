@@ -7,7 +7,7 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const API = 'https://api.github.com/repos/Raidor2050/lectio-releases/releases/latest';
+  const API = 'https://api.github.com/repos/Raidor2050/lit-releases/releases/latest';
 
   /* ---------- chapter titles are set letter by letter ---------- */
   $$('[data-letters]').forEach(el => {
@@ -603,14 +603,14 @@
     if (os === 'windows' && win) primary.href = win.browser_download_url;
   }
   try {
-    const c = JSON.parse(sessionStorage.getItem('lectio-rel') || 'null');
+    const c = JSON.parse(sessionStorage.getItem('lit-rel') || 'null');
     if (c && Date.now() - c.t < 6e5) apply(c.r);
     else fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
       .then(r => r.ok ? r.json() : null)
       .then(r => {
         if (!r) return;
         const slim = { tag_name: r.tag_name, assets: (r.assets || []).map(a => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })) };
-        try { sessionStorage.setItem('lectio-rel', JSON.stringify({ t: Date.now(), r: slim })); } catch (_) {}
+        try { sessionStorage.setItem('lit-rel', JSON.stringify({ t: Date.now(), r: slim })); } catch (_) {}
         apply(slim);
       })
       .catch(() => {});
